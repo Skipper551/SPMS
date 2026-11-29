@@ -148,6 +148,14 @@
       {
         "name": "retro_reminded",
         "type": "bool"
+      },
+      {
+        "name": "retro_remind_at",
+        "type": "date"
+      },
+      {
+        "name": "app_url",
+        "type": "url"
       }
     ]
   },

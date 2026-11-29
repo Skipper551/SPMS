@@ -559,10 +559,11 @@ function retroError(e: unknown): StoreError {
   return friendly(e)
 }
 
-/** PM: wrap up the project. Closes every open task and opens the retrospective until `dueIso`. */
-export async function startRetro(projectId: string, dueIso: string): Promise<{ closed: number; notified: boolean }> {
+/** PM: wrap up the project. Closes every open task and opens the retrospective until `dueIso`.
+ *  `remindIso` is when the last-day reminder goes to the chat; `appUrl` is the SPMS address the chat messages link to. */
+export async function startRetro(projectId: string, dueIso: string, remindIso: string, appUrl: string): Promise<{ closed: number; notified: boolean }> {
   try {
-    return await client().send(`/api/gh/retro/${projectId}/start`, { method: 'POST', body: { due: dueIso } })
+    return await client().send(`/api/gh/retro/${projectId}/start`, { method: 'POST', body: { due: dueIso, remind_at: remindIso, app_url: appUrl } })
   } catch (e) {
     throw retroError(e)
   }

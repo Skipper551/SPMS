@@ -1,18 +1,18 @@
 /// <reference path="../pb_data/types.d.ts" />
 // SPMS: wrapping up a project, the retrospective, and the read-only archive. The logic is in epms/retro.js.
 //
-//   POST /api/gh/retro/{project}/start   PM only: { due } closes open tasks and opens the retrospective
+//   POST /api/gh/retro/{project}/start   PM only: { due, remind_at, app_url } closes open tasks and opens the retrospective
 //   GET  /api/gh/retro/{project}         member key, or PM with ?as=<PM member>: where it stands, and once
 //                                        archived, that person's own totals and comments (nobody else's)
 //   POST /api/gh/retro/{project}/submit  member key, or PM with { as }: { reviews: [...] }, once, final
 //
-// A cron job sends the reminder a day before the due date and archives retrospectives whose time is up.
+// A cron job sends the reminder at 9:00 on the due day and archives retrospectives whose time is up.
 // Once a project is wrapped up, nobody (the PM included) can change its tasks, notes, subtasks, members or details.
 
 routerAdd("POST", "/api/gh/retro/{project}/start", (e) => {
   const retro = require(`${__hooks}/epms/retro.js`)
   const body = e.requestInfo().body || {}
-  return e.json(200, retro.start(e.app, e.request.pathValue("project"), String(body.due || "")))
+  return e.json(200, retro.start(e.app, e.request.pathValue("project"), String(body.due || ""), String(body.remind_at || ""), String(body.app_url || "")))
 }, $apis.requireSuperuserAuth())
 
 routerAdd("GET", "/api/gh/retro/{project}", (e) => {
@@ -85,4 +85,4 @@ onRecordUpdateRequest((e) => {
 }, "projects")
 
 // Lets the SPMS setup check see that this file is installed, and which version.
-routerAdd("GET", "/api/gh/hooks/retro", (e) => e.json(200, { name: "retro", version: "2026-11-25" }))
+routerAdd("GET", "/api/gh/hooks/retro", (e) => e.json(200, { name: "retro", version: "2026-11-29" }))

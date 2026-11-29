@@ -65,7 +65,8 @@ t.todo = (await pb.collection('tasks').create({ project: project.id, title: 'Boo
 const retroUrl = `${PB}/api/gh/retro/${project.id}`
 const getRetro = (headers, q = '') => fetch(retroUrl + q, { headers })
 const submit = (headers, reviews, extra = {}) => fetch(`${retroUrl}/submit`, { method: 'POST', headers, body: JSON.stringify({ reviews, ...extra }) })
-const start = (headers, due) => fetch(`${retroUrl}/start`, { method: 'POST', headers, body: JSON.stringify({ due }) })
+const APP_LINK = 'https://example.com/spms/'
+const start = (headers, due) => fetch(`${retroUrl}/start`, { method: 'POST', headers, body: JSON.stringify({ due, app_url: APP_LINK }) })
 
 // ---------- before wrap-up ----------
 
@@ -81,7 +82,7 @@ const started = await start(su, day(3))
 const startBody = await started.json()
 check('PM wraps up the project', started.status === 200, JSON.stringify(startBody))
 check('open tasks are closed at wrap-up (including quick to-dos)', startBody.closed === 4, String(startBody.closed))
-check('wrap-up message goes to the group chat', posted.some((p) => p.event === 'retro_opened'))
+check('wrap-up message goes to the group chat with the SPMS link', posted.some((p) => p.event === 'retro_opened' && p.text.endsWith(`Open SPMS: ${APP_LINK}`) && p.link === APP_LINK))
 const closedIntro = await pb.collection('tasks').getOne(t.intro)
 check('closed task remembers what it was', closedIntro.status === 'done' && closedIntro.closed_from === 'doing')
 check('finished task is left alone', (await pb.collection('tasks').getOne(t.sources)).closed_from === '')
@@ -119,6 +120,10 @@ check('PM cannot submit as a non-PM member', (await submit(su, [r(m.Jimmy)], { a
 check('PM cannot read as a non-PM member', (await getRetro(su, `?as=${m.Jimmy}`)).status === 403)
 check('PM submits as themselves', (await submit(su, [r(m.Jimmy, { overall: 1, quality: 1, punctuality: 1 }), r(m.Kim, { overall: 2 }), r(m.Ala, { overall: 2, quality: 2 })], { as: m.Pat })).status === 200)
 check('Jimmy submits', (await submit(as('Jimmy'), [r(m.Kim, { overall: 1, commends: [t.slides] }), r(m.Pat, { overall: 2, organization: 1 })])).status === 200)
+const thanks = posted.filter((p) => p.event === 'retro_completed')
+check('each completion thanks the person in the group chat', thanks.length === 3 && thanks[0].text.startsWith('Thank you Ala for completing') && thanks[2].text.startsWith('Thank you Jimmy for completing'), JSON.stringify(thanks.map((p) => p.text)))
+check('the thank-you lists who is still to go', thanks[2]?.text.includes('Still to go: Kim.') && thanks[2].pending.join() === 'Kim' && thanks[0].pending.join() === 'Pat,Jimmy,Kim')
+check('the thank-you links to SPMS', thanks.every((p) => p.text.endsWith(`Open SPMS: ${APP_LINK}`)))
 
 // ---------- nothing private reachable through the API ----------
 
@@ -136,7 +141,8 @@ check('stored comments have no timestamps', storedComments.every((c) => !c.creat
 
 check('Kim submits last', (await submit(as('Kim'), [r(m.Jimmy, { overall: -1, punctuality: -1 })])).status === 200)
 check('project is archived once everyone has submitted', (await pb.collection('projects').getOne(project.id)).phase === 'archived')
-check('archive message goes to the group chat', posted.some((p) => p.event === 'project_archived'))
+const archivedMsg = posted.find((p) => p.event === 'project_archived')
+check('the last one is thanked in the archive message, with no list left', !!archivedMsg && archivedMsg.text.startsWith('Thank you Kim for completing') && posted.filter((p) => p.event === 'retro_completed').length === 3)
 
 // ---------- what each person sees ----------
 
@@ -165,19 +171,24 @@ check('archived project stays read-only', (await fetch(`${PB}/api/collections/ta
 // ---------- reminder and due date (needs SPMS_TEST_CLOCK=1) ----------
 
 const second = await seed('Retro clock')
-await fetch(`${PB}/api/gh/retro/${second.project.id}/start`, { method: 'POST', headers: su, body: JSON.stringify({ due: day(3) }) })
+// As the PM's app sends it: due at 23:59 and the reminder at 9:00 the same day, 14 hours 59 minutes earlier.
+const hours = (h) => h / 24
+await fetch(`${PB}/api/gh/retro/${second.project.id}/start`, { method: 'POST', headers: su, body: JSON.stringify({ due: day(3), remind_at: day(3 - hours(14.98)) }) })
 await fetch(`${PB}/api/gh/retro/${second.project.id}/submit`, { method: 'POST', headers: { ...json, 'X-Member-Key': second.key.Ala }, body: JSON.stringify({ reviews: [] }) })
 const tick = (at) => fetch(`${PB}/api/gh/retro-check`, { method: 'POST', headers: su, body: JSON.stringify({ at }) })
 check('members cannot run the check', (await fetch(`${PB}/api/gh/retro-check`, { method: 'POST', headers: { ...json, 'X-Member-Key': second.key.Ala } })).status === 401)
 posted.length = 0
 await tick(day(1))
 check('no reminder two days out', !posted.some((p) => p.event === 'retro_reminder'))
-await tick(day(2.5))
+await tick(day(3 - hours(20)))
+check('no reminder the evening before (the old midnight one)', !posted.some((p) => p.event === 'retro_reminder'))
+await tick(day(3 - hours(14.9)))
 const reminder = posted.find((p) => p.event === 'retro_reminder')
 if (!reminder) console.log('     (is PocketBase running with SPMS_TEST_CLOCK=1?)')
-check('reminder a day before lists who has not submitted', !!reminder && reminder.pending.join() === 'Pat,Jimmy,Kim', JSON.stringify(reminder))
+check('reminder at 9:00 on the due day lists who has not submitted', !!reminder && reminder.pending.join() === 'Pat,Jimmy,Kim', JSON.stringify(reminder))
 await tick(day(2.6))
 check('reminder is sent once', posted.filter((p) => p.event === 'retro_reminder').length === 1)
+check('reminder says it is the last day', !!reminder && reminder.text.startsWith('Last day for the'))
 await tick(day(3.1))
 check('retrospective closes at the due date', (await pb.collection('projects').getOne(second.project.id)).phase === 'archived')
 check('archive message when time runs out', posted.some((p) => p.event === 'project_archived'))

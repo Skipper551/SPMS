@@ -8,6 +8,12 @@ SPMS uses version numbers like 0.6.1. Every pull request that changes the app bu
 
 The footer of every page shows the version and the commit it was built from, for example "SPMS v0.6.1 · ebbf81d".
 
+## 0.18.0
+- Retrospective messages in the group chat: each time someone finishes, SPMS thanks them by name and lists who is still to go ("Thank you Malcolm for completing the Marketing report retrospective! Still to go: Ala, Jimmy."). When the last person finishes, the thank-you leads the archive message.
+- Every retrospective message (opened, thank-you, reminder, archived) ends with "Open SPMS:" and the address of the app the PM wrapped up from, so members get straight in.
+- The last-day reminder now goes at 9:00 on the due day, in the PM's time zone, instead of 24 hours before the deadline (which was around midnight). Retrospectives already running keep the old timing.
+- Hook update: `retro.pb.js` (via `epms/retro.js`). Collection update: `project_keys` gains `retro_remind_at` and `app_url`. The setup check asks live instances to upload the new hooks zip and update the collections.
+
 ## 0.17.0
 - New home page: skipper551.github.io/SPMS/ now opens the student landing page (screenshots of the app in action, how it works, features, price and questions) instead of the two-card welcome. It has a new Open source section with a link to the code on GitHub, a GitHub link in the header, and it can be found by search engines.
 - Group links, personal links and the setup guide (`#start`) keep working at the same addresses, and a device that has already joined a project still opens straight into it. A member who leaves their last project on a device sees the home page again.

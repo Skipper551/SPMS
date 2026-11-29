@@ -106,13 +106,16 @@ function keysOf(app, projectId) {
   }
 }
 
-/** Post to the group chat's webhook (the one the PM's chat updates use). Never throws; true when it was sent. */
+/** Post to the group chat's webhook (the one the PM's chat updates use), with the link to SPMS when the PM's
+ *  app gave one at wrap-up. Never throws; true when it was sent. */
 function notify(app, projectId, text, data) {
   try {
     const keys = keysOf(app, projectId)
     const url = keys ? keys.getString("chat_webhook") : ""
     if (!url) return false
-    require(`${__hooks}/epms/review.js`).post(url, text, Object.assign({ project: { id: projectId, name: project(app, projectId).getString("name") } }, data))
+    const link = keys.getString("app_url")
+    if (link) text += "\n\nOpen SPMS: " + link
+    require(`${__hooks}/epms/review.js`).post(url, text, Object.assign({ project: { id: projectId, name: project(app, projectId).getString("name") }, link: link }, data))
     return true
   } catch (err) {
     console.log("SPMS: retrospective message not sent:", String(err && err.message ? err.message : err).slice(0, 200))
@@ -128,10 +131,32 @@ function submittedIds(app, projectId) {
   return app.findRecordsByFilter("retro_submissions", "project = {:p}", "", 500, 0, { p: projectId }).map((s) => s.getString("reviewer"))
 }
 
+/** Names of the members who haven't submitted yet, in the order they were added. */
+function pendingNames(app, projectId) {
+  const done = submittedIds(app, projectId)
+  return membersOf(app, projectId).filter((m) => done.indexOf(m.id) < 0).map((m) => m.getString("name"))
+}
+
+function nameOf(app, memberId) {
+  try {
+    return app.findRecordById("members", memberId).getString("name")
+  } catch (_) {
+    return "Someone"
+  }
+}
+
+/** The address of the SPMS app the PM wrapped up from, if it looks like one. */
+function cleanAppUrl(v) {
+  const u = String(v || "").trim()
+  return /^https?:\/\/[^\s]+$/.test(u) && u.length <= 500 ? u : ""
+}
+
 // ---------- wrap up ----------
 
-/** The PM wraps up the project: close open tasks, open the retrospective until `dueIso`, tell the group chat. */
-function start(app, projectId, dueIso) {
+/** The PM wraps up the project: close open tasks, open the retrospective until `dueIso`, tell the group chat.
+ *  `remindIso` is when the last-day reminder goes out (the PM's app sends 9:00 on the due day, in the PM's time
+ *  zone); without one it goes a day before the due date. `appUrl` is the SPMS address that messages link to. */
+function start(app, projectId, dueIso, remindIso, appUrl) {
   const p = project(app, projectId)
   if (p.getString("phase")) throw new BadRequestError("This project is already wrapped up.")
   const now = Date.now()
@@ -155,8 +180,12 @@ function start(app, projectId, dueIso) {
     tx.save(fresh)
     const keys = keysOf(tx, projectId)
     if (keys) {
-      // A retrospective shorter than a day gets no separate reminder.
-      keys.set("retro_reminded", due - now <= DAY_MS)
+      let remind = ms(remindIso)
+      if (!remind || remind >= due) remind = due - DAY_MS
+      keys.set("retro_remind_at", pbDate(remind))
+      // No reminder when its time has already passed (a very short retrospective).
+      keys.set("retro_reminded", remind <= now)
+      keys.set("app_url", cleanAppUrl(appUrl))
       tx.save(keys)
     }
   })
@@ -264,16 +293,19 @@ function submit(app, projectId, reviewerId, reviews) {
     }
   })
 
-  // Ends early once everyone has submitted.
-  const total = membersOf(app, projectId).length
-  if (submittedIds(app, projectId).length >= total) archive(app, projectId, "everyone")
+  // Thank them in the group chat and name who is still to go; ends early once everyone has submitted.
+  const who = nameOf(app, reviewerId)
+  const thanks = "Thank you " + who + " for completing the " + p.getString("name") + " retrospective!"
+  const left = pendingNames(app, projectId)
+  if (!left.length) archive(app, projectId, "everyone", thanks)
+  else notify(app, projectId, thanks + " Still to go: " + left.join(", ") + ".", { event: "retro_completed", member: { id: reviewerId, name: who }, pending: left })
   return { ok: true }
 }
 
 // ---------- end ----------
 
 /** Close the retrospective and archive the project. Does nothing unless the retrospective is open. */
-function archive(app, projectId, why) {
+function archive(app, projectId, why, thanks) {
   let changed = false
   app.runInTransaction((tx) => {
     const p = tx.findRecordById("projects", projectId)
@@ -285,24 +317,29 @@ function archive(app, projectId, why) {
   })
   if (!changed) return false
   const name = project(app, projectId).getString("name")
-  const lead = why === "everyone" ? "Everyone has finished the retrospective for " + name + "." : "The retrospective for " + name + " has closed."
+  const lead = why === "everyone" ? (thanks ? thanks + " " : "") + "Everyone has finished the retrospective for " + name + "." : "The retrospective for " + name + " has closed."
   notify(app, projectId, lead + " The project is being archived: it's now read-only. Open SPMS to see your feedback and how the work was divided.", { event: "project_archived" })
   return true
 }
 
-/** The 24 hour reminder, naming who hasn't submitted yet. */
+/** The last-day reminder (9:00 on the due day), naming who hasn't submitted yet. */
 function remind(app, projectId) {
   const keys = keysOf(app, projectId)
   if (!keys || keys.getBool("retro_reminded")) return
   keys.set("retro_reminded", true)
   app.save(keys)
-  const done = submittedIds(app, projectId)
-  const left = membersOf(app, projectId).filter((m) => done.indexOf(m.id) < 0).map((m) => m.getString("name"))
+  const left = pendingNames(app, projectId)
   if (!left.length) return
   const p = project(app, projectId)
   notify(app, projectId,
-    "One day left for the " + p.getString("name") + " retrospective (until " + shortDate(p.getString("retro_due")) + "). Still to do: " + left.join(", ") + ".",
+    "Last day for the " + p.getString("name") + " retrospective: it closes at the end of today. Still to do: " + left.join(", ") + ".",
     { event: "retro_reminder", pending: left })
+}
+
+/** When the reminder is due: the time set at wrap-up, or a day before the due date for retrospectives started earlier. */
+function remindAt(app, projectId, due) {
+  const keys = keysOf(app, projectId)
+  return (keys && ms(keys.getString("retro_remind_at"))) || due - DAY_MS
 }
 
 /** Run from cron: send due reminders and close retrospectives whose time is up. `now` is for tests. */
@@ -313,7 +350,7 @@ function tick(app, now) {
     try {
       const due = ms(p.getString("retro_due"))
       if (!due || due <= now) archive(app, p.id, "time")
-      else if (due - now <= DAY_MS) remind(app, p.id)
+      else if (now >= remindAt(app, p.id, due)) remind(app, p.id)
     } catch (err) {
       console.log("SPMS: retrospective check failed for a project:", String(err && err.message ? err.message : err).slice(0, 200))
     }

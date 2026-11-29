@@ -13,7 +13,7 @@ export const HOOKS: { name: string; file: string; version: string; what: string 
   { name: 'subtasks', file: 'subtasks.pb.js', version: '2026-11-21', what: 'the 30 subtask limit' },
   { name: 'todos', file: 'todos.pb.js', version: '2026-11-25', what: 'quick to-dos anyone can add' },
   { name: 'ai', file: 'ai.pb.js', version: '2026-11-25', what: 'the guide in the AI link' },
-  { name: 'retro', file: 'retro.pb.js', version: '2026-11-25', what: 'wrapping up, the retrospective and the archive' },
+  { name: 'retro', file: 'retro.pb.js', version: '2026-11-29', what: 'wrapping up, the retrospective and the archive' },
 ]
 
 export type CollectionState = 'ok' | 'missing' | 'outdated'
