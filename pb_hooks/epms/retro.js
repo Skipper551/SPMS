@@ -295,7 +295,7 @@ function submit(app, projectId, reviewerId, reviews) {
 
   // Thank them in the group chat and name who is still to go; ends early once everyone has submitted.
   const who = nameOf(app, reviewerId)
-  const thanks = "Thank you " + who + " for completing the " + p.getString("name") + " retrospective!"
+  const thanks = "Thank you " + who + " for completing the retrospective!"
   const left = pendingNames(app, projectId)
   if (!left.length) archive(app, projectId, "everyone", thanks)
   else notify(app, projectId, thanks + " Still to go: " + left.join(", ") + ".", { event: "retro_completed", member: { id: reviewerId, name: who }, pending: left })

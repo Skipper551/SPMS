@@ -9,7 +9,7 @@ SPMS uses version numbers like 0.6.1. Every pull request that changes the app bu
 The footer of every page shows the version and the commit it was built from, for example "SPMS v0.6.1 · ebbf81d".
 
 ## 0.18.0
-- Retrospective messages in the group chat: each time someone finishes, SPMS thanks them by name and lists who is still to go ("Thank you Malcolm for completing the Marketing report retrospective! Still to go: Ala, Jimmy."). When the last person finishes, the thank-you leads the archive message.
+- Retrospective messages in the group chat: each time someone finishes, SPMS thanks them by name and lists who is still to go ("Thank you Malcolm for completing the retrospective! Still to go: Ala, Jimmy."). When the last person finishes, the thank-you leads the archive message.
 - Every retrospective message (opened, thank-you, reminder, archived) ends with "Open SPMS:" and the address of the app the PM wrapped up from, so members get straight in.
 - The last-day reminder now goes at 9:00 on the due day, in the PM's time zone, instead of 24 hours before the deadline (which was around midnight). Retrospectives already running keep the old timing.
 - Hook update: `retro.pb.js` (via `epms/retro.js`). Collection update: `project_keys` gains `retro_remind_at` and `app_url`. The setup check asks live instances to upload the new hooks zip and update the collections.
