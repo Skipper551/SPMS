@@ -8,6 +8,12 @@ SPMS uses version numbers like 0.6.1. Every pull request that changes the app bu
 
 The footer of every page shows the version and the commit it was built from, for example "SPMS v0.6.1 · ebbf81d".
 
+## 0.18.0
+- Retrospective messages in the group chat: each time someone finishes, SPMS thanks them by name and lists who is still to go ("Thank you Malcolm for completing the retrospective! Still to go: Ala, Jimmy."). When the last person finishes, the thank-you leads the archive message.
+- Every retrospective message (opened, thank-you, reminder, archived) ends with "Open SPMS:" and the address of the app the PM wrapped up from, so members get straight in.
+- The last-day reminder now goes at 9:00 on the due day, in the PM's time zone, instead of 24 hours before the deadline (which was around midnight). Retrospectives already running keep the old timing.
+- Hook update: `retro.pb.js` (via `epms/retro.js`). Collection update: `project_keys` gains `retro_remind_at` and `app_url`. The setup check asks live instances to upload the new hooks zip and update the collections.
+
 ## 0.17.1
 - Setup guide (`#start`): the PocketBase Cloud part is now step by step, matching PocketBase Cloud's current portal: sign in with Google, create the instance from the PocketBase tab, copy the PM login from the instance's Settings page (Admin access), finish setup in SPMS, and add a card before day 7. Each step says what done looks like, and there is a fix for a brand-new address that doesn't answer yet.
 - New "Is this safe?" box on the setup guide: no card for the first 7 days, the card starts a $0 Stripe subscription that is never charged, going over free limits pauses or slows the instance instead of billing, who runs PocketBase Cloud (an independent host, not the PocketBase project), what SPMS stores and where, how to export and delete, and the 30-day inactivity pause. Every point links to PocketBase Cloud's or PocketBase's own pages.

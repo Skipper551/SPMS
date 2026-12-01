@@ -26,9 +26,10 @@ export function WrapUpDialog(props: { snap: Snapshot; keys: ProjectKeys | null; 
     setBusy(true)
     setError(null)
     try {
-      // The end of the chosen day, in the PM's time zone.
+      // The end of the chosen day, and the reminder at 9:00 that morning, in the PM's time zone.
       const due = new Date(`${day}T23:59:00`).toISOString()
-      const r = await startRetro(snap.project.id, due)
+      const remind = new Date(`${day}T09:00:00`).toISOString()
+      const r = await startRetro(snap.project.id, due, remind, new URL('./', location.href).toString())
       toast(r.notified ? 'Project wrapped up. The group chat has been told.' : 'Project wrapped up. Let the group know the retrospective is open.')
       props.onDone()
     } catch (err) {
@@ -56,7 +57,7 @@ export function WrapUpDialog(props: { snap: Snapshot; keys: ProjectKeys | null; 
         <ul class="muted small" style={{ margin: 0, paddingLeft: '18px' }}>
           <li>{open ? `${open} open ${open === 1 ? 'task is' : 'tasks are'} closed now. The archive shows which ones were still open.` : 'Every task is done.'}</li>
           <li>The board, tasks and project details become read-only for everyone, you included. This can't be undone.</li>
-          <li>The retrospective ends when everyone has submitted, or at the end of the day you pick. A reminder goes to the group chat a day before.</li>
+          <li>The retrospective ends when everyone has submitted, or at the end of the day you pick. The group chat gets a thank-you each time someone finishes, and a reminder at 9:00 on the last day.</li>
           <li>Then the project is archived. Everyone keeps access to their results and how the work was divided.</li>
         </ul>
         <Field label="Retrospective due" help={day ? `Closes at 23:59 on ${formatDay(day)}.` : undefined}>
