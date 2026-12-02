@@ -3,6 +3,7 @@ import { DEFAULT_PB_URL, cleanUrl } from '../config'
 
 import type { Member, Snapshot, Task } from '../data/types'
 import { PRIORITIES } from '../data/types'
+import { isDemo } from './demoFlag'
 
 // ---------- dates (all date-only strings, YYYY-MM-DD) ----------
 
@@ -348,9 +349,15 @@ export async function copyText(text: string): Promise<boolean> {
 
 // ---------- localStorage (never throws) ----------
 
+/** In testing mode everything the app remembers goes to this tab's sessionStorage, apart from the real sessions. */
+function store(): Storage {
+  return isDemo() ? sessionStorage : localStorage
+}
+const keyFor = (key: string) => (isDemo() ? `spms:demo:ls:${key}` : key)
+
 export function load(key: string): string | null {
   try {
-    return localStorage.getItem(key)
+    return store().getItem(keyFor(key))
   } catch {
     return null
   }
@@ -358,8 +365,8 @@ export function load(key: string): string | null {
 
 export function save(key: string, value: string | null): void {
   try {
-    if (value === null) localStorage.removeItem(key)
-    else localStorage.setItem(key, value)
+    if (value === null) store().removeItem(keyFor(key))
+    else store().setItem(keyFor(key), value)
   } catch {
     /* storage blocked: the app still works, it just won't remember */
   }

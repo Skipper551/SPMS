@@ -8,6 +8,9 @@ SPMS uses version numbers like 0.6.1. Every pull request that changes the app bu
 
 The footer of every page shows the version and the commit it was built from, for example "SPMS v0.6.1 · ebbf81d".
 
+## 0.20.0
+- Test mode at /test/: one page that jumps straight to any screen of SPMS, as the PM or a member, on sample data. Landing page, set up guide, joining with the group link, the tour and AI setup, My tasks (two members), the retrospective form and the archive with results, the PM's log in, finish setup, board, retrospective and archive. Everything runs in that browser tab: nothing is sent to a real instance, real groups and sign-ins in the browser are untouched, and it ends when the tab closes. A bar at the bottom of every page leads back to the menu or out. Not linked from the app.
+
 ## 0.19.0
 - AI comes first when a member sets up: the last step, "Bring your AI along", has two big buttons, Open in Claude and Open in ChatGPT. Each opens a new chat with a short message already typed ("I'm Ala and I'm joining the group project "Marketing report" for my Marketing 101 class. Help me get set up with the project guidelines here", with "here" linking to the project's AI link). The member just presses send. The message also tells the AI that if the link is blocked by network settings, it should walk the member through allowing the address and then try again. No prompt to copy.
 - The AI link's guide gains a setup section, so the AI welcomes the member, sums up the project, the PM's guidelines and their tasks, suggests a next step, and then helps them save the link in a Claude or ChatGPT Project for later chats. Needs the updated hooks (ai.pb.js); the setup check flags it.

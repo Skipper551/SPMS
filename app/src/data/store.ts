@@ -10,6 +10,8 @@ import type {
   ActivityEvent, Claim, EventKind, JoinInfo, Phase, RetroInfo, RetroReview, Member, MemberInput, MemberKey, Note, Priority, Project, ProjectInput, ProjectKeys, Snapshot, Subtask, Status, Task, TaskInput, TaskLink,
 } from './types'
 import { PRIORITIES } from './types'
+import { DEMO_URL, isDemo } from '../lib/demoFlag'
+import { DemoClient, demoAiDocument, demoHookVersions } from './demo'
 
 const SNAPSHOT_EXPAND =
   'members_via_project,tasks_via_project,tasks_via_project.notes_via_task,tasks_via_project.subtasks_via_task'
@@ -17,9 +19,10 @@ const SNAPSHOT_EXPAND =
 let pb: PocketBase | null = null
 let mode: 'pm' | 'member' | null = null
 /** The instance this page is talking to; set before initPm, initMember or the join routes. */
-let baseUrl = DEFAULT_PB_URL
+let baseUrl = isDemo() ? DEMO_URL : DEFAULT_PB_URL
 
 export function setBackend(url: string): void {
+  if (isDemo()) url = DEMO_URL
   baseUrl = url
 }
 
@@ -29,6 +32,7 @@ export function backendUrl(): string {
 
 /** Is there a PocketBase instance at this address? */
 export async function checkInstance(url: string): Promise<boolean> {
+  if (isDemo()) return true
   try {
     const r = await fetch(`${url}/api/health`, { method: 'GET' })
     if (!r.ok) return false
@@ -46,7 +50,7 @@ function client(): PocketBase {
 
 /** Start in PM mode. The superuser session is kept in this browser's localStorage. */
 export function initPm(): void {
-  pb = new PocketBase(baseUrl)
+  pb = isDemo() ? (new DemoClient('pm') as unknown as PocketBase) : new PocketBase(baseUrl)
   pb.autoCancellation(false)
   mode = 'pm'
 }
@@ -54,7 +58,7 @@ export function initPm(): void {
 /** Start in member mode: no session, the member's personal key goes on every request. */
 export function initMember(memberKey: string): void {
   // A memory-only auth store, so a PM session in the same browser is never sent from the member page.
-  pb = new PocketBase(baseUrl, new BaseAuthStore())
+  pb = isDemo() ? (new DemoClient('member') as unknown as PocketBase) : new PocketBase(baseUrl, new BaseAuthStore())
   pb.autoCancellation(false)
   pb.beforeSend = (url, options) => {
     options.headers = { ...(options.headers as Record<string, string>), 'X-Member-Key': memberKey }
@@ -196,8 +200,13 @@ export function aiLink(projectId: string, aiKey: string): string {
 
 /** The same document the AI link serves (with the epms_ai_guide from the ai hook), as compact JSON for pasting into an AI. */
 export async function fetchAiDocument(projectId: string, aiKey: string): Promise<string> {
-  const res = await fetch(aiLink(projectId, aiKey))
-  if (!res.ok) throw new Error(`Couldn't load the project (${res.status}).`)
+  let doc: unknown
+  if (isDemo()) doc = await demoAiDocument(projectId)
+  else {
+    const res = await fetch(aiLink(projectId, aiKey))
+    if (!res.ok) throw new Error(`Couldn't load the project (${res.status}).`)
+    doc = await res.json()
+  }
   const strip = (v: unknown): unknown => {
     if (Array.isArray(v)) return v.map(strip)
     if (v && typeof v === 'object') {
@@ -207,7 +216,7 @@ export async function fetchAiDocument(projectId: string, aiKey: string): Promise
     }
     return v
   }
-  return JSON.stringify(strip(await res.json()))
+  return JSON.stringify(strip(doc))
 }
 
 /** The instance's host name, for telling members which address to allow in their AI's settings. */
@@ -425,7 +434,7 @@ export function addNote(taskId: string, authorId: string, text: string): Promise
 
 /** A plain client for the join routes: sends the group key, never a personal key or a PM session. */
 function joinClient(groupKey: string): PocketBase {
-  const c = new PocketBase(baseUrl, new BaseAuthStore())
+  const c = isDemo() ? (new DemoClient('join') as unknown as PocketBase) : new PocketBase(baseUrl, new BaseAuthStore())
   c.autoCancellation(false)
   c.beforeSend = (url, options) => {
     options.headers = { ...(options.headers as Record<string, string>), 'X-Group-Key': groupKey }
@@ -665,6 +674,7 @@ export function importSchema(schema: unknown[]): Promise<void> {
 
 /** Which SPMS hook files answer, and their versions. */
 export async function probeHooks(names: string[]): Promise<Record<string, string | null>> {
+  if (isDemo()) return demoHookVersions()
   const out: Record<string, string | null> = {}
   await Promise.all(
     names.map(async (n) => {

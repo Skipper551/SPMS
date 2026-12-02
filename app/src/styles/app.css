@@ -597,3 +597,13 @@ h1, h2, h3 { margin: 0; }
 .ai-open-btn:hover { border-color: var(--accent, #6CA0FF); background: var(--sunk); }
 .ai-open-btn:focus-visible { outline: 2px solid var(--accent, #6CA0FF); outline-offset: 2px; }
 @media (max-width: 520px) { .ai-open { grid-template-columns: 1fr; } }
+
+/* Test mode menu (/test/) */
+.test-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+.test-jump {
+  width: 100%; height: 100%; text-align: left; display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; cursor: pointer;
+  background: var(--sunk); border: 1px solid var(--line); border-radius: 10px; color: var(--text); font: inherit;
+}
+.test-jump strong { font-weight: 600; }
+.test-jump:hover { border-color: var(--accent, #6CA0FF); }
+.test-jump:focus-visible { outline: 2px solid var(--accent, #6CA0FF); outline-offset: 2px; }
