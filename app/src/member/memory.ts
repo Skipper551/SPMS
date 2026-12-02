@@ -19,6 +19,10 @@ export interface Session {
   lastOpened: number
   /** When this device last showed the member's updates (ISO); updates newer than this are new */
   lastSeen?: string
+  /** The project is archived: it shows on the Archived projects page instead of the menu */
+  archived?: boolean
+  /** When it was archived (ISO), for the Archived projects page */
+  archivedAt?: string
 }
 
 export function sessions(): Session[] {
