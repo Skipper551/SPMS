@@ -281,7 +281,13 @@ export function aiPrompt(who: string, projectName: string, link: string): string
 
 /** The short message the Open in Claude / ChatGPT buttons type for the member. The AI link's guide does the rest. */
 export function aiOpenMessage(who: string, projectName: string, course: string, link: string): string {
-  return `I'm ${who} and I'm joining the group project "${projectName}"${course ? ` for my ${course} class` : ''}. Help me get set up with the project guidelines [here](${link}).`
+  let host = link
+  try {
+    host = new URL(link).host
+  } catch {
+    /* keep the link */
+  }
+  return `I'm ${who} and I'm joining the group project "${projectName}"${course ? ` for my ${course} class` : ''}. Help me get set up with the project guidelines [here](${link}).\n\nIf you can't open that link because of network settings, don't stop there: walk me step by step through allowing ${host} (Settings, Capabilities, network access, add it as an allowed domain), then try the link again.`
 }
 
 /** A one-paste fallback for when the AI can't open the link: the instructions with the project inline. */

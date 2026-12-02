@@ -158,7 +158,7 @@ let memberPage
   await page.click('text=Got it')
   const claudeHref = await page.getAttribute('a:has-text("Open in Claude")', 'href')
   const opened = decodeURIComponent(new URL(claudeHref).searchParams.get('q') ?? '')
-  check('Open in Claude types a short message with the AI link', claudeHref.startsWith('https://claude.ai/new?q=') && opened.startsWith("I'm Jimmy and I'm joining the group project") && opened.includes('for my Testing class') && opened.includes(`records/${project.id}?ai_key=${keys.ai_key}`))
+  check('Open in Claude types a short message with the AI link', claudeHref.startsWith('https://claude.ai/new?q=') && opened.startsWith("I'm Jimmy and I'm joining the group project") && opened.includes('for my Testing class') && opened.includes(`records/${project.id}?ai_key=${keys.ai_key}`) && opened.includes(`walk me step by step through allowing ${new URL(PB).host}`))
   check('Open in ChatGPT uses the same message', decodeURIComponent(new URL(await page.getAttribute('a:has-text("Open in ChatGPT")', 'href')).searchParams.get('q') ?? '') === opened)
   await page.click('summary:has-text("Claude says the website is blocked")')
   check('blocked hint shows the address to allow', (await page.locator('.link-box code').innerText()) === new URL(PB).host)
