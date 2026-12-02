@@ -1,0 +1,44 @@
+title: "Idea: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for suggesting something for SPMS. A few things before you start:
+
+        - **Search first.** If someone already posted your idea, upvote it and add your situation in a comment instead of posting again.
+        - **One idea per post**, so each one can be discussed and voted on separately.
+        - **Keep SPMS light.** Ideas that add little clutter and no extra steps are the likeliest to be built.
+        - **Upvote instead of commenting "+1".** Upvotes are how ideas get ranked.
+        - **Bugs go in [Issues](https://github.com/Skipper551/SPMS/issues/new/choose)**, not here.
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem you hit
+      description: What were you trying to do, and what got in the way? A real example helps most.
+      placeholder: "Our PM had to message everyone to find out who was waiting on whom..."
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: The change you'd like
+      description: What would you like SPMS to do instead? Keep it as small as you can.
+    validations:
+      required: true
+  - type: dropdown
+    id: affects
+    attributes:
+      label: Who it affects
+      options:
+        - Project manager
+        - Members
+        - Both
+    validations:
+      required: true
+  - type: input
+    id: context
+    attributes:
+      label: How you use SPMS
+      description: Group size and the course or kind of project, for example "5 people, marketing course group report".
+    validations:
+      required: false
