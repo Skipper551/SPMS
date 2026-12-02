@@ -259,49 +259,35 @@ const AI_TAIL = [
   'Keep each subtask short and doable in one sitting, at most 30, in the order I should do them. Plain punctuation only, no em dashes. If I would rather write my own, help me phrase them instead.',
 ]
 
-/** The standing instructions a member pastes into their AI. Works without web access: the member shares snapshots. */
-export function aiPrompt(who: string, projectName: string): string {
-  return [
-    `I'm ${who}, a member of the university group project "${projectName}", run with SPMS.`,
-    '',
-    'I share the project with you as a snapshot: a block that starts with "SPMS project snapshot", pasted into the chat or added to this Project\'s files as spms-project.json. Whenever I ask about the group project, read the newest snapshot first (each one says when it was copied) and use it as the source of truth. Don\'t try to open any SPMS or PocketBase web address.',
-    '',
-    'If there is no snapshot here yet, or the newest one is more than a few days old, ask me to press "Copy project for my AI" in SPMS and paste it.',
-    '',
-    ...AI_TAIL,
-  ].join('\n')
-}
-
-/** Same instructions, reading the live AI link instead. Needs the AI to be allowed to open the instance's address. */
-export function aiLivePrompt(who: string, projectName: string, link: string): string {
+/** The standing instructions a member pastes into their AI: read the live AI link whenever the project comes up. */
+export function aiPrompt(who: string, projectName: string, link: string): string {
+  let host = link
+  try {
+    host = new URL(link).host
+  } catch {
+    /* keep the link */
+  }
   return [
     `I'm ${who}, a member of the university group project "${projectName}", run with SPMS.`,
     '',
     'Whenever I ask about the group project, first read the live project here:',
     link,
     '',
-    'If you can\'t open it, use the newest "SPMS project snapshot" I pasted or added to this Project\'s files instead.',
+    `If you can't open it because of network settings, tell me once to allow ${host} in Settings, Capabilities, under network access. Until then, use the newest "SPMS project snapshot" I have pasted, if any.`,
     '',
     ...AI_TAIL,
   ].join('\n')
+}
+
+/** A one-paste fallback for when the AI can't open the link: the instructions with the project inline. */
+export function aiOnePaste(who: string, projectName: string, link: string, snapshot: string): string {
+  return `${aiPrompt(who, projectName, link)}\n\nThe project as it is right now:\n\n${snapshot}`
 }
 
 /** A snapshot of the project for the member's AI, wrapped so the AI knows what it is and how fresh it is. */
 export function aiSnapshot(projectName: string, json: string, now = new Date()): string {
   const when = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
   return `SPMS project snapshot of "${projectName}", copied ${when}. It replaces any earlier snapshot.\n\n\`\`\`json\n${json}\n\`\`\`\n`
-}
-
-/** Save text as a file on the viewer's device. */
-export function downloadText(filename: string, text: string, type = 'application/json'): void {
-  const url = URL.createObjectURL(new Blob([text], { type }))
-  const a = document.createElement('a')
-  a.href = url
-  a.download = filename
-  document.body.appendChild(a)
-  a.click()
-  a.remove()
-  setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
 // ---------- clipboard ----------

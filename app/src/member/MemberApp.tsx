@@ -7,7 +7,7 @@ import { ChevronIcon, Dialog, ErrorBox, Loading, toast, Toasts } from '../ui/ui'
 import { AiAgainDialog, BlockedDialog, TaskDetail } from './Dialogs'
 import { forgetSession, patchSession, saveSession, sessionFor, sessions, type Session } from './memory'
 import { MyTasks, Sidebar, type TaskActions } from './MyTasks'
-import { AiSetup, AiSetupContent, PickName, PinInput, Tour, useProjectForAi } from './Welcome'
+import { AiSetup, AiSetupContent, PickName, PinInput, Tour } from './Welcome'
 import { SinceLastVisit } from './Updates'
 import { StartGuide } from './StartGuide'
 import { AddSubtasksDialog } from '../ui/Subtasks'
@@ -324,14 +324,12 @@ function Project(props: { session: Session; onLeave: () => void }) {
   // Once the PM wraps the project up, it's read-only: the retrospective (later the results) replaces My tasks.
   const locked = !!snap.project.phase
 
-  const projectForAi = useProjectForAi(snap, session.ai)
   const actions: TaskActions = {
     advance,
     withdraw,
     openDetail: (t, focusNote = false) => setDetail({ id: t.id, focusNote }),
     blocked: (t) => { setDetail(null); setBlocked(t.id) },
     setUpAi: () => setAiOpen(true),
-    copyProjectForAi: () => { projectForAi.copy() },
     addSubtasks: (t) => setAddSubtasksFor(t.id),
   }
 
@@ -396,7 +394,7 @@ function Project(props: { session: Session; onLeave: () => void }) {
       )}
       {aiOpen && (
         <AiAgainDialog onClose={() => setAiOpen(false)}>
-          <p class="muted" style={{ margin: 0 }}>Set this up once and your AI knows the project. Then ask it things like "what should I do next?"</p>
+          <p class="muted" style={{ margin: 0 }}>Paste this once and your AI will always know the project. Then ask it things like "what should I do next?"</p>
           <AiSetupContent snap={snap} name={me.name} aiKey={session.ai} />
         </AiAgainDialog>
       )}

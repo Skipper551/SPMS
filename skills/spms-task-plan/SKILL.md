@@ -1,6 +1,6 @@
 ---
 name: spms-task-plan
-description: Plan, split and assign the tasks of a university group project with its project manager (PM), then export them as an SPMS task file (format "epms-tasks") that the PM imports into SPMS. Always starts from the project's details from SPMS (the import dialog's instructions, or the AI link if it can be opened) so names, existing tasks and dates match the board. Use when a student PM asks to break a brief into tasks, delegate work to group members, revise a task plan, or "export the tasks for SPMS".
+description: Plan, split and assign the tasks of a university group project with its project manager (PM), then export them as an SPMS task file (format "epms-tasks") that the PM imports into SPMS. Always starts from the project's AI link (asks the PM for it if it hasn't been shared) so names, existing tasks and dates match the board. Use when a student PM asks to break a brief into tasks, delegate work to group members, revise a task plan, or "export the tasks for SPMS".
 ---
 
 # SPMS task plan
@@ -9,15 +9,16 @@ SPMS (Student Project Management System) is a free project management app for st
 
 ## Workflow
 
-1. **Start from the project's details.** They are the source of truth for the file: exact member names (and who is a PM), tasks already on the board, the final deadline, the PM's guidelines.
-   - The easiest source is the instructions from SPMS's import dialog (Import tasks, Copy instructions for Claude): they list the members, deadline, guidelines and the tasks already on the board. If the PM hasn't pasted them or a project snapshot in this conversation, ask for them before planning.
-   - If the PM shares the project's AI link instead (`https://<instance>/api/collections/projects/records/<id>?ai_key=...&expand=...`), try to read it. Claude blocks unknown websites by default ("Your network settings block this website"); if it's blocked, don't send the PM into settings, just ask for the import dialog's instructions instead.
-   - In the AI link's JSON or a pasted snapshot: `name`, `final_deadline` and `guidelines` on the project; `expand.members_via_project` (use these `name`s exactly as owners; `is_pm` marks the PM); `expand.tasks_via_project` (existing tasks: reuse their exact titles in `blocked_by`, and don't plan duplicates, since SPMS skips tasks whose title is already on the board).
+1. **Read the project's AI link first.** It is the source of truth for the file: exact member names (and who is a PM), tasks already on the board, the final deadline, the PM's guidelines and existing subtasks.
+   - If the PM hasn't shared it in this conversation, ask for it before planning: "Please paste your project's AI link. In SPMS, open Project settings, Links, Copy AI link." It looks like `https://<instance>/api/collections/projects/records/<id>?ai_key=...&expand=...`. The instructions from SPMS's import dialog (Copy instructions for Claude) include it too.
+   - Fetch it and read the JSON: `name`, `final_deadline` and `guidelines` on the project; `expand.members_via_project` (use these `name`s exactly as owners; `is_pm` marks the PM); `expand.tasks_via_project` (existing tasks: reuse their exact titles in `blocked_by`, and don't plan duplicates, since SPMS skips tasks whose title is already on the board).
+   - If the link is blocked by network settings ("Your network settings block this website"), tell the PM once to allow the link's host (for example `abc123.pocketbasecloud.com`) in Claude's Settings, Capabilities, under network access, then try again. Meanwhile, plan from the import dialog's instructions, which list the members, deadline, guidelines and existing tasks.
+   - If you can't open links at all, ask the PM to paste the link's JSON contents instead, or to paste the import dialog's instructions.
    - Don't guess member names. A name that doesn't match exactly turns into a new member on import.
 2. **Gather the rest.** The brief or assignment (ask the PM to paste or upload it), anything the link doesn't say about members' strengths, and today's date. Ask only for what's missing, in one message.
 3. **Draft the plan in the conversation as a readable table**, not as JSON: title, owner, due date, blocked by, and a one-line description. Keep the workload fair across members and give the PM their own share of tasks.
 4. **Iterate.** Apply the PM's suggestions and show the updated table. Don't output the file until the PM says the plan is ready, or asks for the file.
-5. **Export.** If you planned from the AI link and can still open it, re-read it before writing, in case the board changed while you planned. Output the file as a single ```json code block (or a downloadable `epms-tasks.json` file if you can create files), following the format below exactly. Then check it against the checklist at the end.
+5. **Export.** Before writing it, re-read the AI link if you can, in case the board changed while you planned. Output the file as a single ```json code block (or a downloadable `epms-tasks.json` file if you can create files), following the format below exactly. Then check it against the checklist at the end.
 
 ## Planning guidance
 
@@ -142,7 +143,7 @@ Members can break their own tasks into subtasks later with their own AI, using a
 - [ ] Valid JSON: double quotes, no trailing commas, no comments.
 - [ ] `"format": "epms-tasks"` and `"version": 1` at the top.
 - [ ] Every task has a `title`; every `id` is unique.
-- [ ] Every `owner`, `helpers` and `waiting_on` name matches a member in the project's details exactly (or is a new person listed in `members`); the lead isn't also listed as a helper.
+- [ ] Every `owner`, `helpers` and `waiting_on` name matches a member in the AI link exactly (or is a new person listed in `members`); the lead isn't also listed as a helper.
 - [ ] No task repeats the title of a task already on the board, unless the PM asked to replace it.
 - [ ] `everyone` tasks have a lead and no helpers.
 - [ ] Every `blocked_by` entry is an `id` in this file or an exact existing title; no task blocks itself; no cycles.

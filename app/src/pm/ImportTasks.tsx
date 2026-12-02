@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'preact/hooks'
+import { AllowAddress } from '../member/Welcome'
 import { addNote, createMember, createSubtasks, createTask, updateProject, updateTask, type StoreError } from '../data/store'
 import type { Snapshot } from '../data/types'
 import { PRIORITY_LABEL, STATUS_LABEL } from '../data/types'
@@ -14,7 +15,7 @@ function ownerText(o: OwnerMatch): string {
   return 'Nobody yet'
 }
 
-export function ImportTasksDialog(props: { snap: Snapshot; pmAuthorId: string; onClose: () => void; onDone: () => void }) {
+export function ImportTasksDialog(props: { snap: Snapshot; pmAuthorId: string; aiLinkUrl: string; onClose: () => void; onDone: () => void }) {
   const { snap } = props
   const [text, setText] = useState('')
   const [stage, setStage] = useState<'input' | 'preview' | 'running'>('input')
@@ -153,19 +154,23 @@ export function ImportTasksDialog(props: { snap: Snapshot; pmAuthorId: string; o
         <div class="card card-tight stack">
           <strong style={{ fontWeight: 600 }}>Tell Claude the format</strong>
           <span class="muted small">
-            Either install the SPMS skill in Claude once, or paste the instructions into your chat. The instructions include this project's members, deadline, guidelines and the tasks already on the board. With the skill, Claude asks for them if you haven't pasted them.
+            Either install the SPMS skill in Claude once, or paste the instructions into your chat. The instructions include this project's AI link, members, deadline, guidelines and the tasks already on the board. With the skill, Claude asks for the AI link if you haven't shared it.
           </span>
           <div class="row">
             <button
               type="button"
               class="btn btn-soft btn-sm"
-              onClick={async () => toast((await copyText(claudeInstructions(snap))) ? 'Instructions copied. Paste them into your chat with Claude.' : "Couldn't copy.", false)}
+              onClick={async () => toast((await copyText(claudeInstructions(snap, props.aiLinkUrl))) ? 'Instructions copied. Paste them into your chat with Claude.' : "Couldn't copy.", false)}
             >
               Copy instructions for Claude
             </button>
             <a class="btn btn-soft btn-sm" href="./spms-task-plan.zip" download>Download the Claude skill</a>
           </div>
           <span class="muted xsmall">To install the skill, upload the downloaded file under Skills in Claude's settings.</span>
+          <details class="ai-live">
+            <summary>Claude says the AI link is blocked?</summary>
+            <AllowAddress fallback="The instructions also list the members, deadline, guidelines and tasks, so Claude can plan without the link." />
+          </details>
         </div>
         <div class="field">
           <label class="field-label" for="import-text">Task file</label>

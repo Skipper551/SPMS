@@ -11,8 +11,6 @@ export interface TaskActions {
   openDetail: (t: Task, focusNote?: boolean) => void
   blocked: (t: Task) => void
   setUpAi: () => void
-  /** Copy a fresh project snapshot for the member's AI */
-  copyProjectForAi: () => void
   /** Take a task back from review to In progress, before the PM has approved it */
   withdraw: (t: Task) => void
   addSubtasks: (t: Task) => void
@@ -82,13 +80,7 @@ export function MyTasks(props: { snap: Snapshot; me: Member; busy: Set<string>; 
         <SparkIcon />
         <span>
           Stuck on how to start? Ask your AI: <span style={{ color: 'var(--text)' }}>"Walk me through my next task."</span> It knows the project and the PM's guidelines.
-          {props.mode !== 'preview' && (
-            <>
-              {' '}
-              {props.aiReady && <><button type="button" class="btn-text" onClick={actions.copyProjectForAi}>Copy project for my AI</button>{' · '}</>}
-              <button type="button" class="btn-text" onClick={actions.setUpAi}>{props.aiReady ? 'Show my AI instructions' : 'Set up your AI'}</button>
-            </>
-          )}
+          {props.mode !== 'preview' && <> <button type="button" class="btn-text" onClick={actions.setUpAi}>{props.aiReady ? 'Show my AI instructions' : 'Set up your AI'}</button></>}
         </span>
       </div>
 
