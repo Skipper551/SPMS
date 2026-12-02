@@ -8,12 +8,20 @@ SPMS uses version numbers like 0.6.1. Every pull request that changes the app bu
 
 The footer of every page shows the version and the commit it was built from, for example "SPMS v0.6.1 · ebbf81d".
 
-## 0.21.0
+## 0.22.0
 - Self-review in the retrospective: everyone, the PM included, now reviews themselves first, with the same scores, task commends and an optional note to themselves. It is optional, and an empty one isn't sent.
 - The self-review is kept apart from what teammates gave: it is not added to the averages, the commend counts or the comments, so those stay purely peer feedback. Once the project is archived, each person sees their self-scores next to their averages ("You gave yourself +1, higher than your teammates did"), which of their tasks they commended, and their note. Nobody else ever sees it.
 - Submitting still counts once per person, so the early end and the thank-you and reminder lists work as before. The "retrospective is open" chat message now says to review yourself and your teammates.
 - Test mode: the retrospective form starts with the self-review, and Ala's and Pat's archived results include one.
 - Hook update: `retro.pb.js` (via `epms/retro.js`). Collection update: `retro_results` gains `self`. The setup check asks live instances to upload the new hooks zip and update the collections. Until then, a filled-in self-review is refused by the old hook.
+
+## 0.21.0
+- Archived projects get their own page. They no longer fill up the project menu: the PM's menu has an "Archived projects" button (with a count) that opens a list of every archived project, newest first, with its course and archive date. Opening one shows your results and how the work was divided, read-only, as before.
+- Members get the same: archived projects on this device move out of "Your other projects" into an "Archived projects" page from the menu. The page remembers which projects are archived the first time you open them after they're archived.
+- Direct links: `pm.html#archived` for the PM and `#archived` for members. Test mode has both pages under "Member, after the project" and "Project manager".
+
+## 0.20.1
+- The SPMS logo and name in the top left of every page (member app, PM board, log in, setup guide, test mode) now link to the home page. It opens the home page even on a device that has already joined a project, and the home page then shows a "My project" button that leads back.
 
 ## 0.20.0
 - Test mode at /test/: one page that jumps straight to any screen of SPMS, as the PM or a member, on sample data. Landing page, set up guide, joining with the group link, the tour and AI setup, My tasks (two members), the retrospective form and the archive with results, the PM's log in, finish setup, board, retrospective and archive. Everything runs in that browser tab: nothing is sent to a real instance, real groups and sign-ins in the browser are untouched, and it ends when the tab closes. A bar at the bottom of every page leads back to the menu or out. Not linked from the app.

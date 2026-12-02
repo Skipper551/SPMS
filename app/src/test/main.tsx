@@ -12,7 +12,7 @@ import '../styles/app.css'
 import { DEMO, demoDb, demoId, demoLogInPm, resetDemo, saveDemoDb } from '../data/demo'
 import { DEMO_URL, isDemo, setDemo } from '../lib/demoFlag'
 import { personalHash, save } from '../lib/util'
-import { saveSession } from '../member/memory'
+import { patchSession, saveSession } from '../member/memory'
 import { Logo } from '../ui/Logo'
 import { VersionFooter } from '../ui/ui'
 
@@ -79,6 +79,19 @@ const SECTIONS: { title: string; note: string; items: { label: string; what: str
     items: [
       { label: 'Retrospective form as Ala', what: 'Review yourself, then Pat and Jimmy: commend tasks, comment.', run: () => go(`../#${asMember(DEMO.retro, 'Ala', true)}`)() },
       { label: 'Archive and results as Ala', what: 'Averages next to the self-review, commends, comments, work division.', run: () => go(`../#${asMember(DEMO.archived, 'Ala', true)}`)() },
+      {
+        label: 'Archived projects page as Ala',
+        what: 'Archived projects, out of the project menu; open one for its results.',
+        run: () => {
+          asMember(DEMO.running, 'Ala', true)
+          asMember(DEMO.archived, 'Ala', true)
+          const lab = demoDb().collections.projects.find((p) => p.id === DEMO.archived)
+          patchSession(DEMO.archived, { archived: true, archivedAt: String(lab?.archived_at ?? '') })
+          // Most recent first, so the menu opens on the running project.
+          asMember(DEMO.running, 'Ala', true)
+          go('../#archived')()
+        },
+      },
     ],
   },
   {
@@ -90,6 +103,7 @@ const SECTIONS: { title: string; note: string; items: { label: string; what: str
       { label: 'Board', what: 'Review to approve, behind and blocked tasks, chat update.', run: () => { asPm(DEMO.running); go('../pm.html')() } },
       { label: 'Retrospective in progress', what: 'Startup pitch, waiting on reviews.', run: () => { asPm(DEMO.retro); go('../pm.html')() } },
       { label: 'Archive and PM results', what: 'Lab report, with Pat\'s own feedback.', run: () => { asPm(DEMO.archived); go('../pm.html')() } },
+      { label: 'Archived projects page', what: 'Archived projects, out of the project menu.', run: () => { asPm(DEMO.running); go('../pm.html#archived')() } },
     ],
   },
 ]
@@ -104,7 +118,7 @@ function Menu() {
   }
   return (
     <div class="app">
-      <header class="header"><div class="header-side"><Logo href="../" /><span class="tag-pm">Test mode</span></div></header>
+      <header class="header"><div class="header-side"><Logo href="../#home" /><span class="tag-pm">Test mode</span></div></header>
       <main class="main-narrow" style={{ maxWidth: '760px' }}>
         <div class="stack-sm">
           <span class="muted small">For trying SPMS out</span>

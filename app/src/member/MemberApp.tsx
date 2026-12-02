@@ -15,12 +15,14 @@ import { QuickTodos } from '../ui/QuickTodos'
 import { GroupView } from '../ui/Group'
 import { Logo } from '../ui/Logo'
 import { RetroScreen } from '../ui/Retro'
+import { ArchivedList } from '../ui/ArchivedList'
 
 type Route =
   | { kind: 'session'; session: Session }
   | { kind: 'join'; projectId: string; groupKey: string; pbUrl: string }
   | { kind: 'none' }
   | { kind: 'start' }
+  | { kind: 'archived' }
 
 /** Work out what to show from the URL and what this device remembers. */
 function route(): Route {
@@ -33,7 +35,7 @@ function route(): Route {
     const session = saveSession({
       projectId: link.projectId, memberId: link.memberId, personalKey: link.personalKey, pbUrl: link.pbUrl,
       ai: link.ai || (same ? known.ai : ''), name: same ? known.name : '', setupDone: same ? known.setupDone : true,
-      lastSeen: same ? known.lastSeen : undefined,
+      lastSeen: same ? known.lastSeen : undefined, archived: same ? known.archived : undefined, archivedAt: same ? known.archivedAt : undefined,
     })
     return { kind: 'session', session }
   }
@@ -44,6 +46,7 @@ function route(): Route {
     return link.pbUrl ? { kind: 'join', projectId: link.projectId, groupKey: link.groupKey, pbUrl: link.pbUrl } : { kind: 'none' }
   }
   if (location.hash === '#start') return { kind: 'start' }
+  if (location.hash === '#archived') return { kind: 'archived' }
   if (location.hash.replace(/^#/, '')) return { kind: 'none' }
   const last = sessions()[0]
   return last ? { kind: 'session', session: last } : { kind: 'none' }
@@ -58,7 +61,8 @@ export function MemberApp() {
   const [r, setR] = useState<Route>(route)
 
   useEffect(() => {
-    const onHash = () => setR(route())
+    // The logo links to #home, the landing page on this same address: load it fresh so the landing page shows.
+    const onHash = () => (location.hash === '#home' ? location.reload() : setR(route()))
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
@@ -69,8 +73,31 @@ export function MemberApp() {
       {r.kind === 'join' && <Join projectId={r.projectId} groupKey={r.groupKey} pbUrl={r.pbUrl} onJoined={(s) => setR({ kind: 'session', session: s })} />}
       {r.kind === 'none' && <NoLink />}
       {r.kind === 'start' && <StartGuide />}
+      {r.kind === 'archived' && <ArchivedPage />}
       <Toasts />
     </>
+  )
+}
+
+const openSession = (s: Session) => { location.hash = personalHash(s.projectId, s.memberId, s.personalKey, s.ai, s.pbUrl) }
+
+/** This device's archived projects, out of the project menu. Opening one shows its results. */
+function ArchivedPage() {
+  const all = sessions()
+  const back = all.find((s) => !s.archived) ?? all[0]
+  return (
+    <div class="app">
+      <header class="header"><Logo /></header>
+      <main class="main-board" style={{ maxWidth: '1240px' }}>
+        <ArchivedList
+          items={all.filter((s) => s.archived).map((s) => ({ id: s.projectId, name: s.name || 'Project', archivedAt: s.archivedAt }))}
+          note="Projects on this device that are over. Open one to see your results and how the work was divided."
+          backLabel={back && !back.archived ? `Back to ${back.name || 'my project'}` : 'Back'}
+          onBack={() => { if (back) openSession(back); else location.hash = '' }}
+          onOpen={(id) => { const s = all.find((x) => x.projectId === id); if (s) openSession(s) }}
+        />
+      </main>
+    </div>
   )
 }
 
@@ -252,6 +279,16 @@ function Project(props: { session: Session; onLeave: () => void }) {
     if (snap.project.name !== session.name) { const s = patchSession(projectId, { name: snap.project.name }); if (s) setSession(s) }
   }, [snap?.project.name, updates.length])
 
+  // Remember whether the project is archived, so the menu and the Archived projects page can sort it.
+  useEffect(() => {
+    if (!snap) return
+    const archived = snap.project.phase === 'archived'
+    if (archived !== !!session.archived) {
+      const s = patchSession(projectId, { archived, archivedAt: archived ? snap.project.archived_at : undefined })
+      if (s) setSession(s)
+    }
+  }, [snap?.project.phase])
+
   const leave = () => {
     forgetSession(projectId)
     history.replaceState(null, '', location.pathname)
@@ -405,7 +442,9 @@ function Project(props: { session: Session; onLeave: () => void }) {
 function MemberMenu(props: { snap: Snapshot; session: Session; onAi: () => void; onPin: () => void; hasPin: boolean }) {
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
-  const others = sessions().filter((s) => s.projectId !== props.session.projectId)
+  const all = sessions()
+  const others = all.filter((s) => s.projectId !== props.session.projectId && !s.archived)
+  const archivedCount = all.filter((s) => s.archived).length
   const s = props.session
 
   useEffect(() => {
@@ -432,13 +471,19 @@ function MemberMenu(props: { snap: Snapshot; session: Session; onAi: () => void;
               <span class="menu-label">Your other projects on this device</span>
               {others.map((o) => (
                 <button key={o.projectId} type="button" role="menuitem" class="menu-item"
-                  onClick={pick(() => { location.hash = personalHash(o.projectId, o.memberId, o.personalKey, o.ai, o.pbUrl) })}>
+                  onClick={pick(() => openSession(o))}>
                   {o.name || 'Project'}
                 </button>
               ))}
-              <div class="menu-sep" />
             </>
           )}
+          {archivedCount > 0 && (
+            <button type="button" role="menuitem" class="menu-item" onClick={pick(() => { location.hash = '#archived' })}>
+              Archived projects
+              <span class="xsmall muted">{archivedCount}</span>
+            </button>
+          )}
+          {(others.length > 0 || archivedCount > 0) && <div class="menu-sep" />}
           <button type="button" role="menuitem" class="menu-item" onClick={pick(props.onAi)}>Set up my AI</button>
           <button type="button" role="menuitem" class="menu-item" onClick={pick(props.onPin)}>{props.hasPin ? 'Change my PIN' : 'Set a PIN'}</button>
           <button

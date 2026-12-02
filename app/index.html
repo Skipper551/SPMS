@@ -11,9 +11,10 @@
 <script>
   // The root is both the landing page and the member app. Group links, personal links and #start (anything after #
   // other than the landing page's own sections), or a device that already joined a project, open the app.
+  // #home (the SPMS logo in the app's header) always shows the landing page.
   (function () {
-    var h = location.hash, app = !!h && !/^#(how|features|open-source|faq)?$/.test(h)
-    if (!app) { try { var s = JSON.parse(localStorage.getItem('gh:member:sessions:v2') || '[]'); app = Array.isArray(s) && s.length > 0 } catch (e) {} }
+    var h = location.hash, landing = /^#(home|how|features|open-source|faq)$/.test(h), app = !!h && !landing
+    if (!app && !landing) { try { var s = JSON.parse(localStorage.getItem('gh:member:sessions:v2') || '[]'); app = Array.isArray(s) && s.length > 0 } catch (e) {} }
     document.documentElement.className = app ? 'as-app' : 'as-landing'
   })()
 </script>
