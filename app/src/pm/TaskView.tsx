@@ -5,7 +5,7 @@ import { useState } from 'preact/hooks'
 import { updateTask, type StoreError } from '../data/store'
 import type { Snapshot, Status, Task } from '../data/types'
 import { AiAgainDialog, BlockedDialog, TaskDetail } from '../member/Dialogs'
-import { AiSetupContent } from '../member/Welcome'
+import { AiSetupContent, useProjectForAi } from '../member/Welcome'
 import { MyTasks, Sidebar, type TaskActions } from '../member/MyTasks'
 import { AddSubtasksDialog } from '../ui/Subtasks'
 import { QuickTodos } from '../ui/QuickTodos'
@@ -54,12 +54,14 @@ export function TaskView(props: { snap: Snapshot; pmAuthorId: string; aiKey: str
     setBusy((b) => { const n = new Set(b); n.delete(t.id); return n })
   }
 
+  const projectForAi = useProjectForAi(snap, props.aiKey)
   const actions: TaskActions = {
     advance,
     openDetail: (t, focusNote = false) => setDetail({ id: t.id, focusNote }),
     blocked: (t) => { setDetail(null); setBlocked(t.id) },
     withdraw,
     setUpAi: () => setAiOpen(true),
+    copyProjectForAi: () => { projectForAi.copy() },
     addSubtasks: (t) => setAddSubtasksFor(t.id),
   }
 
@@ -91,7 +93,7 @@ export function TaskView(props: { snap: Snapshot; pmAuthorId: string; aiKey: str
       )}
       {aiOpen && (
         <AiAgainDialog onClose={() => setAiOpen(false)}>
-          <p class="muted" style={{ margin: 0 }}>Your own AI setup, the same one members get. Paste it once and your AI will always know the project.</p>
+          <p class="muted" style={{ margin: 0 }}>Your own AI setup, the same one members get. Set it up once and your AI knows the project.</p>
           <AiSetupContent snap={snap} name={viewing.name} aiKey={props.aiKey} />
         </AiAgainDialog>
       )}

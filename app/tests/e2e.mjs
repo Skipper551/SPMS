@@ -141,7 +141,9 @@ let memberPage
   page.on('request', (r) => {
     if (!r.url().startsWith(PB)) return
     const h = r.headers()
-    const ok = r.url().includes('/api/gh/join/') || r.url().includes('/api/gh/claim/') ? !!h['x-group-key'] && !h['x-member-key'] : !!h['x-member-key'] && !h['x-group-key']
+    // Copy project and Download file read the AI document with its own ai_key and no other key.
+    const ok = r.url().includes('?ai_key=') ? !h['x-group-key'] && !h['x-member-key']
+      : r.url().includes('/api/gh/join/') || r.url().includes('/api/gh/claim/') ? !!h['x-group-key'] && !h['x-member-key'] : !!h['x-member-key'] && !h['x-group-key']
     if (!ok) allKeyed = false
   })
   await page.goto(groupLinkUrl)
@@ -153,9 +155,18 @@ let memberPage
   await page.fill('#pin', '2468')
   await page.click('text=Continue')
   await page.click('text=Got it')
-  await page.click('text=Copy instructions')
+  await page.click('button:text-is("Copy instructions")')
   const prompt = await page.evaluate(() => navigator.clipboard.readText())
-  check('AI prompt has the real AI link', prompt.includes(`records/${project.id}?ai_key=${keys.ai_key}`))
+  check('AI prompt works without a web address', prompt.includes('SPMS project snapshot') && !prompt.includes('ai_key='))
+  await page.click('button:text-is("Copy project")')
+  await page.waitForTimeout(500)
+  const snapshot = await page.evaluate(() => navigator.clipboard.readText())
+  check('Copy project gives the AI document with its guide and no keys', snapshot.startsWith('SPMS project snapshot') && snapshot.includes('epms_ai_guide') && snapshot.includes('Find sources') && !snapshot.includes(keys.ai_key))
+  const [download] = await Promise.all([page.waitForEvent('download'), page.click('button:text-is("Download file")')])
+  check('Download file saves spms-project.json', download.suggestedFilename() === 'spms-project.json')
+  await page.click('summary:has-text("Prefer a live link")')
+  await page.click('button:has-text("Copy live-link instructions")')
+  check('live-link instructions have the real AI link', (await page.evaluate(() => navigator.clipboard.readText())).includes(`records/${project.id}?ai_key=${keys.ai_key}`))
   await page.click('text=Go to my tasks')
   await page.waitForSelector('h1:text-is("My tasks")')
   check('group chat button links to the chat', (await page.locator('header a:has-text("Open group chat")').getAttribute('href')) === 'https://example.com/chat')
@@ -176,7 +187,7 @@ let memberPage
   const alert = alerts[0] ? JSON.parse(alerts[0]) : {}
   check('review alert posted once, with task, member and project', alerts.length === 1 && alert.event === 'task_submitted' && alert.task?.title === 'Draft the conclusion' && !!alert.member?.name && alert.project?.name === name, alerts.join(' | '))
   await page.click('button:has-text("Show my AI instructions")')
-  check('AI instructions open again after setup', (await page.locator('role=dialog >> .prompt-box').innerText()).includes(`ai_key=${keys.ai_key}`))
+  check('AI instructions open again after setup', (await page.locator('role=dialog >> .prompt-box').innerText()).includes('SPMS project snapshot'))
   await page.click('role=dialog >> button[aria-label="Close"]')
   await page.waitForSelector('role=dialog', { state: 'detached' })
   const helping = page.locator('article', { hasText: 'Interview users' })
@@ -385,7 +396,7 @@ let memberPage
   await page.waitForTimeout(500)
   check('the PM finishes their own task directly', (await page.locator('text=Show 1 done task').count()) === 1)
   await page.click('main button:has-text("Show my AI instructions")')
-  check('PM gets their own AI instructions in Task view', (await page.locator('role=dialog >> .prompt-box').innerText()).includes(`ai_key=${keys.ai_key}`))
+  check('PM gets their own AI instructions in Task view', (await page.locator('role=dialog >> .prompt-box').innerText()).includes("I'm Pat"))
   await page.click('role=dialog >> button[aria-label="Close"]')
   await page.waitForSelector('role=dialog', { state: 'detached' })
   await page.selectOption('#viewing-as', { label: 'Jimmy' })

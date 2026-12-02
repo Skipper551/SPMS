@@ -8,6 +8,10 @@ SPMS uses version numbers like 0.6.1. Every pull request that changes the app bu
 
 The footer of every page shows the version and the commit it was built from, for example "SPMS v0.6.1 · ebbf81d".
 
+## 0.19.0
+- AI setup works without touching network settings. Claude and ChatGPT block unknown websites by default, so the AI link usually showed "Your network settings block this website". Members now paste instructions that don't need the web, then give their AI the project as a file (Download file, added to the AI Project's files) or by pasting it (Copy project). "Copy project for my AI" sits under My tasks for refreshing it. The live link is still there under "Prefer a live link?", with the exact address to allow.
+- Import tasks: "Copy instructions for Claude" no longer includes the AI link; it carries the PM's guidelines alongside the members, deadline and existing tasks, so Claude never needs to open a website. The Claude skill asks for these instead of the link.
+
 ## 0.18.0
 - Retrospective messages in the group chat: each time someone finishes, SPMS thanks them by name and lists who is still to go ("Thank you Malcolm for completing the retrospective! Still to go: Ala, Jimmy."). When the last person finishes, the thank-you leads the archive message.
 - Every retrospective message (opened, thank-you, reminder, archived) ends with "Open SPMS:" and the address of the app the PM wrapped up from, so members get straight in.

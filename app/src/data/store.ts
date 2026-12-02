@@ -194,6 +194,31 @@ export function aiLink(projectId: string, aiKey: string): string {
   return `${baseUrl}/api/collections/projects/records/${projectId}?ai_key=${encodeURIComponent(aiKey)}&expand=${SNAPSHOT_EXPAND}`
 }
 
+/** The same document the AI link serves (with the epms_ai_guide from the ai hook), as compact JSON for pasting into an AI. */
+export async function fetchAiDocument(projectId: string, aiKey: string): Promise<string> {
+  const res = await fetch(aiLink(projectId, aiKey))
+  if (!res.ok) throw new Error(`Couldn't load the project (${res.status}).`)
+  const strip = (v: unknown): unknown => {
+    if (Array.isArray(v)) return v.map(strip)
+    if (v && typeof v === 'object') {
+      const out: Record<string, unknown> = {}
+      for (const [k, x] of Object.entries(v)) if (k !== 'collectionId' && k !== 'collectionName' && k !== 'ai_key') out[k] = strip(x)
+      return out
+    }
+    return v
+  }
+  return JSON.stringify(strip(await res.json()))
+}
+
+/** The instance's host name, for telling members which address to allow in their AI's settings. */
+export function backendHost(): string {
+  try {
+    return new URL(baseUrl).host
+  } catch {
+    return baseUrl
+  }
+}
+
 // ---------- whole project ----------
 
 /** Load a project with its members, tasks and notes in one request. */
