@@ -8,6 +8,10 @@ SPMS uses version numbers like 0.6.1. Every pull request that changes the app bu
 
 The footer of every page shows the version and the commit it was built from, for example "SPMS v0.6.1 · ebbf81d".
 
+## 0.23.0
+- Member AI setup: Gemini, Copilot and Perplexity now sit in a row of smaller buttons under the big Open in Claude and Open in ChatGPT buttons. Copilot and Perplexity open with the same short message already typed. Gemini can't take a message from a link, so its button copies the message and opens Gemini for you to paste it.
+- Removed the "Claude says the website is blocked?" box from the member AI setup, and the matching "Claude says the AI link is blocked?" box from Import tasks. The message the buttons type already tells the AI to walk the member through allowing the address, so the extra steps were no longer needed.
+
 ## 0.22.0
 - Self-review in the retrospective: everyone, the PM included, now reviews themselves first, with the same scores, task commends and an optional note to themselves. It is optional, and an empty one isn't sent.
 - The self-review is kept apart from what teammates gave: it is not added to the averages, the commend counts or the comments, so those stay purely peer feedback. Once the project is archived, each person sees their self-scores next to their averages ("You gave yourself +1, higher than your teammates did"), which of their tasks they commended, and their note. Nobody else ever sees it.

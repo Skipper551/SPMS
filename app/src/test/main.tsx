@@ -68,7 +68,7 @@ const SECTIONS: { title: string; note: string; items: { label: string; what: str
     note: 'Marketing report, Marketing 101. Ala leads a task in review and one behind schedule; Jimmy has a blocked task and an urgent one.',
     items: [
       { label: 'Join with the group link', what: 'Pick a name, choose a PIN, the tour and the AI setup.', run: () => go(`../#${groupHash(DEMO.running)}`)() },
-      { label: 'First visit: tour and AI setup', what: 'Ala, signed in but not set up yet.', run: () => go(`../#${asMember(DEMO.running, 'Ala', false)}`)() },
+      { label: 'First visit: tour and AI setup', what: 'Ala, signed in but not set up yet. The AI step has Claude, ChatGPT, Gemini, Copilot and Perplexity.', run: () => go(`../#${asMember(DEMO.running, 'Ala', false)}`)() },
       { label: 'My tasks as Ala', what: 'Review, behind schedule, subtasks, quick to-dos, Group tab.', run: () => go(`../#${asMember(DEMO.running, 'Ala', true)}`)() },
       { label: 'My tasks as Jimmy', what: 'A task blocked by Ala\'s, and an urgent one.', run: () => go(`../#${asMember(DEMO.running, 'Jimmy', true)}`)() },
     ],
