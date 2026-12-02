@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'preact/hooks'
+import { AllowAddress } from '../member/Welcome'
 import { addNote, createMember, createSubtasks, createTask, updateProject, updateTask, type StoreError } from '../data/store'
 import type { Snapshot } from '../data/types'
 import { PRIORITY_LABEL, STATUS_LABEL } from '../data/types'
@@ -153,7 +154,7 @@ export function ImportTasksDialog(props: { snap: Snapshot; pmAuthorId: string; a
         <div class="card card-tight stack">
           <strong style={{ fontWeight: 600 }}>Tell Claude the format</strong>
           <span class="muted small">
-            Either install the SPMS skill in Claude once, or paste the instructions into your chat. The instructions include this project's AI link, member names and deadline. With the skill, Claude asks for the AI link if you haven't shared it.
+            Either install the SPMS skill in Claude once, or paste the instructions into your chat. The instructions include this project's AI link, members, deadline, guidelines and the tasks already on the board. With the skill, Claude asks for the AI link if you haven't shared it.
           </span>
           <div class="row">
             <button
@@ -166,6 +167,10 @@ export function ImportTasksDialog(props: { snap: Snapshot; pmAuthorId: string; a
             <a class="btn btn-soft btn-sm" href="./spms-task-plan.zip" download>Download the Claude skill</a>
           </div>
           <span class="muted xsmall">To install the skill, upload the downloaded file under Skills in Claude's settings.</span>
+          <details class="ai-live">
+            <summary>Claude says the AI link is blocked?</summary>
+            <AllowAddress fallback="The instructions also list the members, deadline, guidelines and tasks, so Claude can plan without the link." />
+          </details>
         </div>
         <div class="field">
           <label class="field-label" for="import-text">Task file</label>

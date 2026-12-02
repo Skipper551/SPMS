@@ -119,6 +119,7 @@ check("member cannot take someone else's to-do", (await patch(jimsTodo.id, { own
 check("member cannot remove a to-do they didn't add", (await api(`tasks/records/${jimsTodo.id}`, { method: 'DELETE', headers: asAla })).status !== 204)
 check('member removes their own to-do', (await api(`tasks/records/${quick.id}`, { method: 'DELETE', headers: asAla })).status === 204)
 check('quick to-dos are left out of the updates', (await pb.collection('events').getFullList({ filter: `task = "${jimsTodo.id}" || task = "${quick.id}"` })).length === 0)
+check('AI link guide walks a new member through setup', !!(await (await api(`projects/records/${project.id}?ai_key=${keys.ai_key}`)).json()).epms_ai_guide?.setup?.project_instructions)
 check('AI link explains quick to-dos', JSON.stringify((await (await api(`projects/records/${project.id}?ai_key=${keys.ai_key}`)).json()).epms_ai_guide).includes('mini = true'))
 
 // ---------- browser ----------
@@ -141,7 +142,9 @@ let memberPage
   page.on('request', (r) => {
     if (!r.url().startsWith(PB)) return
     const h = r.headers()
-    const ok = r.url().includes('/api/gh/join/') || r.url().includes('/api/gh/claim/') ? !!h['x-group-key'] && !h['x-member-key'] : !!h['x-member-key'] && !h['x-group-key']
+    // The one-paste fallback reads the AI document with its own ai_key and no other key.
+    const ok = r.url().includes('?ai_key=') ? !h['x-group-key'] && !h['x-member-key']
+      : r.url().includes('/api/gh/join/') || r.url().includes('/api/gh/claim/') ? !!h['x-group-key'] && !h['x-member-key'] : !!h['x-member-key'] && !h['x-group-key']
     if (!ok) allKeyed = false
   })
   await page.goto(groupLinkUrl)
@@ -153,9 +156,20 @@ let memberPage
   await page.fill('#pin', '2468')
   await page.click('text=Continue')
   await page.click('text=Got it')
-  await page.click('text=Copy instructions')
+  const claudeHref = await page.getAttribute('a:has-text("Open in Claude")', 'href')
+  const opened = decodeURIComponent(new URL(claudeHref).searchParams.get('q') ?? '')
+  check('Open in Claude types a short message with the AI link', claudeHref.startsWith('https://claude.ai/new?q=') && opened.startsWith("I'm Jimmy and I'm joining the group project") && opened.includes('for my Testing class') && opened.includes(`records/${project.id}?ai_key=${keys.ai_key}`) && opened.includes(`walk me step by step through allowing ${new URL(PB).host}`))
+  check('Open in ChatGPT uses the same message', decodeURIComponent(new URL(await page.getAttribute('a:has-text("Open in ChatGPT")', 'href')).searchParams.get('q') ?? '') === opened)
+  await page.click('summary:has-text("Claude says the website is blocked")')
+  check('blocked hint shows the address to allow', (await page.locator('.link-box code').innerText()) === new URL(PB).host)
+  await page.click('summary:has-text("Another AI")')
+  await page.click('button:text-is("Copy instructions")')
   const prompt = await page.evaluate(() => navigator.clipboard.readText())
   check('AI prompt has the real AI link', prompt.includes(`records/${project.id}?ai_key=${keys.ai_key}`))
+  await page.click('button:has-text("Copy with the project included")')
+  await page.waitForTimeout(500)
+  const onePaste = await page.evaluate(() => navigator.clipboard.readText())
+  check('one-paste fallback has the link and the project inline, without the key in the data', onePaste.startsWith("I'm Jimmy") && onePaste.includes('SPMS project snapshot') && onePaste.includes('epms_ai_guide') && onePaste.includes('Find sources') && onePaste.split(keys.ai_key).length === 2)
   await page.click('text=Go to my tasks')
   await page.waitForSelector('h1:text-is("My tasks")')
   check('group chat button links to the chat', (await page.locator('header a:has-text("Open group chat")').getAttribute('href')) === 'https://example.com/chat')
@@ -176,7 +190,7 @@ let memberPage
   const alert = alerts[0] ? JSON.parse(alerts[0]) : {}
   check('review alert posted once, with task, member and project', alerts.length === 1 && alert.event === 'task_submitted' && alert.task?.title === 'Draft the conclusion' && !!alert.member?.name && alert.project?.name === name, alerts.join(' | '))
   await page.click('button:has-text("Show my AI instructions")')
-  check('AI instructions open again after setup', (await page.locator('role=dialog >> .prompt-box').innerText()).includes(`ai_key=${keys.ai_key}`))
+  check('AI setup opens again after setup', (await page.locator('role=dialog >> a:has-text("Open in Claude")').count()) === 1)
   await page.click('role=dialog >> button[aria-label="Close"]')
   await page.waitForSelector('role=dialog', { state: 'detached' })
   const helping = page.locator('article', { hasText: 'Interview users' })
@@ -297,7 +311,7 @@ let memberPage
 
 // PM
 {
-  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } })
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, permissions: ['clipboard-read', 'clipboard-write'] })
   const page = await ctx.newPage()
   watch(page)
   await page.goto(`${APP}pm.html`)
@@ -385,7 +399,7 @@ let memberPage
   await page.waitForTimeout(500)
   check('the PM finishes their own task directly', (await page.locator('text=Show 1 done task').count()) === 1)
   await page.click('main button:has-text("Show my AI instructions")')
-  check('PM gets their own AI instructions in Task view', (await page.locator('role=dialog >> .prompt-box').innerText()).includes(`ai_key=${keys.ai_key}`))
+  check('PM gets their own AI setup in Task view', decodeURIComponent((await page.locator('role=dialog >> a:has-text("Open in Claude")').getAttribute('href')) ?? '').includes(`ai_key=${keys.ai_key}`))
   await page.click('role=dialog >> button[aria-label="Close"]')
   await page.waitForSelector('role=dialog', { state: 'detached' })
   await page.selectOption('#viewing-as', { label: 'Jimmy' })

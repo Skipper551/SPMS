@@ -279,17 +279,26 @@ export function previewPlan(plan: Plan, snap: Snapshot): Preview {
 
 // ---------- instructions for Claude, filled in with this project ----------
 
+function hostOf(url: string): string {
+  try {
+    return new URL(url).host
+  } catch {
+    return url
+  }
+}
+
 export function claudeInstructions(snap: Snapshot, aiLinkUrl = ''): string {
   const people = snap.members.map((m) => `- ${m.name}${m.role ? ` (${m.role})` : ''}${m.is_pm ? ', PM' : ''}`).join('\n') || '- (no members added yet)'
+  const guidelines = snap.project.guidelines.trim().slice(0, 6000)
   const open = snap.tasks.filter((t) => t.status !== 'done').map((t) => `- ${t.title}`).slice(0, 60).join('\n')
   return `When we've agreed the task plan for my group project, give it to me as an SPMS task file so I can import it.
 
-${aiLinkUrl ? `Read the project first: ${aiLinkUrl}\nIt is the live project as JSON (members with exact names, tasks already on the board, guidelines, deadline). Use it as the source of truth.\n\n` : ''}Project: ${snap.project.name}${snap.project.course ? ` (${snap.project.course})` : ''}
+${aiLinkUrl ? `Read the project first: ${aiLinkUrl}\nIt is the live project as JSON (members with exact names, tasks already on the board, guidelines, deadline). Use it as the source of truth. If your network settings block it, tell me once to allow ${hostOf(aiLinkUrl)} in Settings, Capabilities, and carry on with the details below.\n\n` : ''}Project: ${snap.project.name}${snap.project.course ? ` (${snap.project.course})` : ''}
 Final deadline: ${snap.project.final_deadline || 'not set'}
 Today: ${today()}
 Members (use these names exactly as task owners):
 ${people}
-${open ? `\nTasks already on the board (you can list these in blocked_by by their exact title):\n${open}\n` : ''}
+${guidelines ? `\nThe PM's guidelines for the group:\n${guidelines}\n` : ''}${open ? `\nTasks already on the board (you can list these in blocked_by by their exact title):\n${open}\n` : ''}
 Format: one JSON code block, nothing else in it.
 
 {

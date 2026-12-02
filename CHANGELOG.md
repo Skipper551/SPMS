@@ -8,6 +8,13 @@ SPMS uses version numbers like 0.6.1. Every pull request that changes the app bu
 
 The footer of every page shows the version and the commit it was built from, for example "SPMS v0.6.1 · ebbf81d".
 
+## 0.19.0
+- AI comes first when a member sets up: the last step, "Bring your AI along", has two big buttons, Open in Claude and Open in ChatGPT. Each opens a new chat with a short message already typed ("I'm Ala and I'm joining the group project "Marketing report" for my Marketing 101 class. Help me get set up with the project guidelines here", with "here" linking to the project's AI link). The member just presses send. The message also tells the AI that if the link is blocked by network settings, it should walk the member through allowing the address and then try again. No prompt to copy.
+- The AI link's guide gains a setup section, so the AI welcomes the member, sums up the project, the PM's guidelines and their tasks, suggests a next step, and then helps them save the link in a Claude or ChatGPT Project for later chats. Needs the updated hooks (ai.pb.js); the setup check flags it.
+- "Claude says the website is blocked?" (collapsed) shows the one-time Claude setting: the exact address with a Copy button, Settings, Capabilities, network access, the shortcut through the Settings link in Claude's message, and what to do on a locked school or work account.
+- "Another AI, or no AI?" (collapsed) keeps Copy instructions for other AIs, plus a copy with the current project included for AIs that can't open links. Members who don't use AI just carry on to their tasks.
+- Import tasks: "Copy instructions for Claude" keeps the AI link, tells Claude what to say if it's blocked, and now also carries the PM's guidelines so Claude can plan without the link. The import dialog shows the same address steps, and the Claude skill explains the block.
+
 ## 0.18.0
 - Retrospective messages in the group chat: each time someone finishes, SPMS thanks them by name and lists who is still to go ("Thank you Malcolm for completing the retrospective! Still to go: Ala, Jimmy."). When the last person finishes, the thank-you leads the archive message.
 - Every retrospective message (opened, thank-you, reminder, archived) ends with "Open SPMS:" and the address of the app the PM wrapped up from, so members get straight in.
