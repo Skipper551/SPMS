@@ -11,10 +11,11 @@ export function LogoMark(props: { size?: number }) {
   )
 }
 
-/** Mark plus "SPMS" wordmark, used in every page header. Pass href to make it a link. */
+/** Where the logo goes: the SPMS home page (the landing page at the site root; #home shows it even on a device that
+ *  already joined a project). Pages one folder down, like test mode, pass their own href. */
+export const HOME_HREF = './#home'
+
+/** Mark plus "SPMS" wordmark, used in every page header, linking to the home page. */
 export function Logo(props: { href?: string }) {
-  const body = <><LogoMark />SPMS</>
-  return props.href
-    ? <a class="logo" href={props.href}>{body}</a>
-    : <span class="logo">{body}</span>
+  return <a class="logo" href={props.href ?? HOME_HREF} aria-label="SPMS home page"><LogoMark />SPMS</a>
 }

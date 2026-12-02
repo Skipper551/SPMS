@@ -13,6 +13,9 @@ The footer of every page shows the version and the commit it was built from, for
 - Members get the same: archived projects on this device move out of "Your other projects" into an "Archived projects" page from the menu. The page remembers which projects are archived the first time you open them after they're archived.
 - Direct links: `pm.html#archived` for the PM and `#archived` for members. Test mode has both pages under "Member, after the project" and "Project manager".
 
+## 0.20.1
+- The SPMS logo and name in the top left of every page (member app, PM board, log in, setup guide, test mode) now link to the home page. It opens the home page even on a device that has already joined a project, and the home page then shows a "My project" button that leads back.
+
 ## 0.20.0
 - Test mode at /test/: one page that jumps straight to any screen of SPMS, as the PM or a member, on sample data. Landing page, set up guide, joining with the group link, the tour and AI setup, My tasks (two members), the retrospective form and the archive with results, the PM's log in, finish setup, board, retrospective and archive. Everything runs in that browser tab: nothing is sent to a real instance, real groups and sign-ins in the browser are untouched, and it ends when the tab closes. A bar at the bottom of every page leads back to the menu or out. Not linked from the app.
 

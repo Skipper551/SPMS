@@ -118,7 +118,7 @@ function Menu() {
   }
   return (
     <div class="app">
-      <header class="header"><div class="header-side"><Logo href="../" /><span class="tag-pm">Test mode</span></div></header>
+      <header class="header"><div class="header-side"><Logo href="../#home" /><span class="tag-pm">Test mode</span></div></header>
       <main class="main-narrow" style={{ maxWidth: '760px' }}>
         <div class="stack-sm">
           <span class="muted small">For trying SPMS out</span>

@@ -61,7 +61,8 @@ export function MemberApp() {
   const [r, setR] = useState<Route>(route)
 
   useEffect(() => {
-    const onHash = () => setR(route())
+    // The logo links to #home, the landing page on this same address: load it fresh so the landing page shows.
+    const onHash = () => (location.hash === '#home' ? location.reload() : setR(route()))
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
