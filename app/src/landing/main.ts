@@ -2,7 +2,7 @@
 // app when a link on the page changes the address to an app address such as #start.
 import './landing.css'
 
-const ANCHORS = /^#(how|features|open-source|faq)?$/
+const ANCHORS = /^#(home|how|features|open-source|faq)?$/
 
 window.addEventListener('hashchange', () => {
   if (ANCHORS.test(location.hash)) return
@@ -11,6 +11,21 @@ window.addEventListener('hashchange', () => {
   window.scrollTo(0, 0)
   location.reload()
 })
+
+// A device that already joined a project gets a way back to it (the bare address opens the app again).
+try {
+  const saved = JSON.parse(localStorage.getItem('gh:member:sessions:v2') || '[]')
+  const cta = document.querySelector('#landing .top-cta')
+  if (Array.isArray(saved) && saved.length && cta) {
+    const back = document.createElement('a')
+    back.className = 'btn btn-soft'
+    back.href = './'
+    back.textContent = 'My project'
+    cta.prepend(back)
+  }
+} catch {
+  // No storage: nothing to go back to.
+}
 
 const dialog = document.querySelector<HTMLDialogElement>('dialog.zoom')
 const big = dialog?.querySelector('img')

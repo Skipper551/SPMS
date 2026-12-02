@@ -230,7 +230,7 @@ export function StartGuide() {
 
   return (
     <div class="app">
-      <header class="header"><Logo href="./" /></header>
+      <header class="header"><Logo /></header>
       <main class="main-center">
         <div class="center-col" style={{ maxWidth: '680px' }}>
           <div class="stack-sm">
