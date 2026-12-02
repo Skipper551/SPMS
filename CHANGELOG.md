@@ -8,6 +8,12 @@ SPMS uses version numbers like 0.6.1. Every pull request that changes the app bu
 
 The footer of every page shows the version and the commit it was built from, for example "SPMS v0.6.1 · ebbf81d".
 
+## 0.23.1
+- Fix: Claude couldn't open the AI link from Open in Claude. Claude's web fetch refuses any address over 250 characters, and the AI link was about 260 on a PocketBase Cloud instance. The AI link is now a short address, `/api/spms/ai/<project>/<key>` (about 120 characters), giving the same project document and guide.
+- The message the AI buttons type now shows the link as a plain address instead of a "here" link, so every AI sees it exactly.
+- The older long link keeps working, so AI projects members already set up don't break. SPMS hands out the short link only once the instance has the new hooks; until then it keeps using the long one.
+- Hook update: `ai.pb.js` (with the new `epms/ai.js`). The setup check asks live instances to upload the new hooks zip.
+
 ## 0.23.0
 - Member AI setup: Gemini, Copilot and Perplexity now sit in a row of smaller buttons under the big Open in Claude and Open in ChatGPT buttons. Copilot and Perplexity open with the same short message already typed. Gemini can't take a message from a link, so its button copies the message and opens Gemini for you to paste it.
 - Removed the "Claude says the website is blocked?" box from the member AI setup, and the matching "Claude says the AI link is blocked?" box from Import tasks. The message the buttons type already tells the AI to walk the member through allowing the address, so the extra steps were no longer needed.

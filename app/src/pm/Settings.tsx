@@ -6,6 +6,7 @@ import {
 import type { Member, MemberKey, ProjectKeys, Snapshot } from '../data/types'
 import { copyText, groupLink, load, normaliseUrl, personalLink, save } from '../lib/util'
 import { Avatar, ErrorBox, Field, Toggle, toast } from '../ui/ui'
+import { useShortAiLink } from '../ui/useAiLink'
 import { markGroupLinkShared } from './GettingStarted'
 
 export function Settings(props: {
@@ -352,6 +353,7 @@ function LinkRow(props: { label: string; help: string; url: string | null; copyL
 
 function Links(props: { snap: Snapshot; keys: ProjectKeys | null; onKeys: (k: ProjectKeys) => void }) {
   const { keys, snap } = props
+  const shortAi = useShortAiLink()
   const [error, setError] = useState<string | null>(null)
   const [locking, setLocking] = useState(false)
   const regen = (which: 'member_key' | 'ai_key') => async () => {
@@ -401,7 +403,7 @@ function Links(props: { snap: Snapshot; keys: ProjectKeys | null; onKeys: (k: Pr
       <LinkRow
         label="AI link"
         help="Read only. Members get it when they pick their name, inside the AI setup prompt, so you rarely need to copy it yourself. It shows the whole project as one document, without any keys."
-        url={keys ? aiLink(snap.project.id, keys.ai_key) : null}
+        url={keys ? aiLink(snap.project.id, keys.ai_key, shortAi) : null}
         copyLabel="Copy AI link"
         onRegenerate={regen('ai_key')}
         regenerateWarning="Every member's AI loses access until they paste the AI setup prompt again (Set up my AI in their menu)."

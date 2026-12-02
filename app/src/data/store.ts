@@ -193,8 +193,23 @@ function taskBody(t: Partial<TaskInput>): Record<string, unknown> {
 
 // ---------- links ----------
 
-/** Read-only link an AI can fetch: the whole project as one JSON document. */
-export function aiLink(projectId: string, aiKey: string): string {
+/** The ai hook version that first serves the short AI link (see pb_hooks/ai.pb.js). */
+const SHORT_AI_LINK_HOOK = '2026-12-02.2'
+let shortAiLink: Promise<boolean> | null = null
+
+/** Whether this instance serves the short AI link. Asked once per page; an instance with an older ai hook keeps the long link. */
+export function hasShortAiLink(): Promise<boolean> {
+  shortAiLink ??= probeHooks(['ai']).then((v) => (v.ai ?? '') >= SHORT_AI_LINK_HOOK)
+  return shortAiLink
+}
+
+/**
+ * Read-only link an AI can fetch: the whole project as one JSON document, with the guide from the ai hook.
+ * The short form is a plain path (no query string, no commas) so an AI's fetch tool uses it exactly as written in the
+ * member's message; Claude refused the long form. The long form still works on every instance.
+ */
+export function aiLink(projectId: string, aiKey: string, short: boolean): string {
+  if (short) return `${baseUrl}/api/spms/ai/${projectId}/${encodeURIComponent(aiKey)}`
   return `${baseUrl}/api/collections/projects/records/${projectId}?ai_key=${encodeURIComponent(aiKey)}&expand=${SNAPSHOT_EXPAND}`
 }
 
@@ -203,7 +218,7 @@ export async function fetchAiDocument(projectId: string, aiKey: string): Promise
   let doc: unknown
   if (isDemo()) doc = await demoAiDocument(projectId)
   else {
-    const res = await fetch(aiLink(projectId, aiKey))
+    const res = await fetch(aiLink(projectId, aiKey, false))
     if (!res.ok) throw new Error(`Couldn't load the project (${res.status}).`)
     doc = await res.json()
   }

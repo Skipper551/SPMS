@@ -64,6 +64,13 @@ const signInApi = (member, pin) => fetch(`${PB}/api/gh/signin/${project.id}`, { 
 check('AI link reads the project without keys', (await api(`projects/records/${project.id}?ai_key=${keys.ai_key}`)).status === 200)
 check('AI link includes the guide with the subtask format', ((await (await api(`projects/records/${project.id}?ai_key=${keys.ai_key}`)).json()).epms_ai_guide?.subtasks?.format ?? '').includes('epms-subtasks'))
 check('missing key gets 404', (await api(`projects/records/${project.id}`)).status === 404)
+{
+  const short = await fetch(`${PB}/api/spms/ai/${project.id}/${keys.ai_key}`)
+  const doc = short.ok ? await short.json() : {}
+  check('short AI link reads the project with the guide', doc.id === project.id && (doc.expand?.members_via_project?.length ?? 0) > 0 && (doc.epms_ai_guide?.subtasks?.format ?? '').includes('epms-subtasks'))
+  check('short AI link with a wrong key gets 404', (await fetch(`${PB}/api/spms/ai/${project.id}/wrong${keys.ai_key.slice(5)}`)).status === 404)
+  check('short AI link fits the 250 character limit of AI fetch tools, even on a long host', `https://abcdefghijklmno.abcd.pocketbasecloud.com/api/spms/ai/${project.id}/${keys.ai_key}`.length <= 250)
+}
 check('group key alone reads nothing', (await api(`projects/records/${project.id}`, { headers: { 'X-Member-Key': keys.member_key } })).status === 404)
 check('PM name cannot be claimed', (await claimApi(m.Pat)).status === 400)
 check('claiming needs a PIN', (await claimApi(m.Ala, '')).status === 400)
@@ -142,8 +149,8 @@ let memberPage
   page.on('request', (r) => {
     if (!r.url().startsWith(PB)) return
     const h = r.headers()
-    // The one-paste fallback reads the AI document with its own ai_key and no other key.
-    const ok = r.url().includes('?ai_key=') ? !h['x-group-key'] && !h['x-member-key']
+    // The one-paste fallback reads the AI document with its own ai_key, and the AI setup asks the ai hook's version; neither sends a key.
+    const ok = r.url().includes('?ai_key=') || r.url().includes('/api/gh/hooks/') ? !h['x-group-key'] && !h['x-member-key']
       : r.url().includes('/api/gh/join/') || r.url().includes('/api/gh/claim/') ? !!h['x-group-key'] && !h['x-member-key'] : !!h['x-member-key'] && !h['x-group-key']
     if (!ok) allKeyed = false
   })
@@ -156,9 +163,10 @@ let memberPage
   await page.fill('#pin', '2468')
   await page.click('text=Continue')
   await page.click('text=Got it')
+  await page.waitForSelector('a.ai-open-btn[href*="spms%2Fai%2F"]')
   const claudeHref = await page.getAttribute('a:has-text("Open in Claude")', 'href')
   const opened = decodeURIComponent(new URL(claudeHref).searchParams.get('q') ?? '')
-  check('Open in Claude types a short message with the AI link', claudeHref.startsWith('https://claude.ai/new?q=') && opened.startsWith("I'm Jimmy and I'm joining the group project") && opened.includes('for my Testing class') && opened.includes(`records/${project.id}?ai_key=${keys.ai_key}`) && opened.includes(`walk me step by step through allowing ${new URL(PB).host}`))
+  check('Open in Claude types a short message with the AI link', claudeHref.startsWith('https://claude.ai/new?q=') && opened.startsWith("I'm Jimmy and I'm joining the group project") && opened.includes('for my Testing class') && opened.includes(`here: ${PB}/api/spms/ai/${project.id}/${keys.ai_key}`) && opened.includes(`walk me step by step through allowing ${new URL(PB).host}`))
   check('Open in ChatGPT uses the same message', decodeURIComponent(new URL(await page.getAttribute('a:has-text("Open in ChatGPT")', 'href')).searchParams.get('q') ?? '') === opened)
   const qOf = async (label) => decodeURIComponent(new URL(await page.getAttribute(`.ai-more a:has-text("${label}")`, 'href')).searchParams.get('q') ?? '')
   check('Copilot and Perplexity use the same message', (await qOf('Copilot')) === opened && (await qOf('Perplexity')) === opened && (await page.getAttribute('.ai-more a:has-text("Perplexity")', 'href')).startsWith('https://www.perplexity.ai/search?q='))
@@ -169,7 +177,7 @@ let memberPage
   await page.click('summary:has-text("Another AI")')
   await page.click('button:text-is("Copy instructions")')
   const prompt = await page.evaluate(() => navigator.clipboard.readText())
-  check('AI prompt has the real AI link', prompt.includes(`records/${project.id}?ai_key=${keys.ai_key}`))
+  check('AI prompt has the real AI link', prompt.includes(`/api/spms/ai/${project.id}/${keys.ai_key}`))
   await page.click('button:has-text("Copy with the project included")')
   await page.waitForTimeout(500)
   const onePaste = await page.evaluate(() => navigator.clipboard.readText())
@@ -403,7 +411,8 @@ let memberPage
   await page.waitForTimeout(500)
   check('the PM finishes their own task directly', (await page.locator('text=Show 1 done task').count()) === 1)
   await page.click('main button:has-text("Show my AI instructions")')
-  check('PM gets their own AI setup in Task view', decodeURIComponent((await page.locator('role=dialog >> a:has-text("Open in Claude")').getAttribute('href')) ?? '').includes(`ai_key=${keys.ai_key}`))
+  await page.waitForSelector('role=dialog >> a.ai-open-btn[href*="spms%2Fai%2F"]')
+  check('PM gets their own AI setup in Task view', decodeURIComponent((await page.locator('role=dialog >> a:has-text("Open in Claude")').getAttribute('href')) ?? '').includes(`/api/spms/ai/${project.id}/${keys.ai_key}`))
   await page.click('role=dialog >> button[aria-label="Close"]')
   await page.waitForSelector('role=dialog', { state: 'detached' })
   await page.selectOption('#viewing-as', { label: 'Jimmy' })
