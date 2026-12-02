@@ -288,7 +288,7 @@ export function aiOpenMessage(who: string, projectName: string, course: string, 
   } catch {
     /* keep the link */
   }
-  return `I'm ${who} and I'm joining the group project "${projectName}"${course ? ` for my ${course} class` : ''}. Help me get set up with the project guidelines [here](${link}).\n\nIf you can't open that link because of network settings, don't stop there: walk me step by step through allowing ${host} (Settings, Capabilities, network access, add it as an allowed domain), then try the link again.`
+  return `I'm ${who} and I'm joining the group project "${projectName}"${course ? ` for my ${course} class` : ''}. Help me get set up with the project guidelines here: ${link}\n\nIf you can't open that link because of network settings, don't stop there: walk me step by step through allowing ${host} (Settings, Capabilities, network access, add it as an allowed domain), then try the link again.`
 }
 
 /** A one-paste fallback for when the AI can't open the link: the instructions with the project inline. */

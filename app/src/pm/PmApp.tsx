@@ -21,6 +21,7 @@ import { TaskView } from './TaskView'
 import { AddSubtasksDialog } from '../ui/Subtasks'
 import { GroupView } from '../ui/Group'
 import { Logo } from '../ui/Logo'
+import { useShortAiLink } from '../ui/useAiLink'
 import { RetroScreen } from '../ui/Retro'
 import { ArchivedList } from '../ui/ArchivedList'
 import { WrapUpDialog } from './WrapUp'
@@ -53,6 +54,7 @@ export function PmApp() {
 }
 
 function PmHome(props: { onLogout: () => void; onExpired: () => void }) {
+  const shortAi = useShortAiLink()
   const [projects, setProjects] = useState<Project[] | null>(null)
   const [listError, setListError] = useState<string | null>(null)
   const [projectId, setProjectId] = useState<string | null>(null)
@@ -371,7 +373,7 @@ function PmHome(props: { onLogout: () => void; onExpired: () => void }) {
           onClose={() => { const id = addSubtasksFor; setAddSubtasksFor(null); setEditing({ id }) }} />
       )}
       {snap && sendBack && <SendBackDialog snap={snap} taskId={sendBack} pmAuthorId={author} onClose={() => setSendBack(null)} onDone={reload} />}
-      {snap && importOpen && <ImportTasksDialog snap={snap} pmAuthorId={author} aiLinkUrl={keys ? aiLink(snap.project.id, keys.ai_key) : ''} onClose={() => setImportOpen(false)} onDone={reload} />}
+      {snap && importOpen && <ImportTasksDialog snap={snap} pmAuthorId={author} aiLinkUrl={keys ? aiLink(snap.project.id, keys.ai_key, shortAi) : ''} onClose={() => setImportOpen(false)} onDone={reload} />}
       {newProjectOpen && (
         <NewProjectDialog
           onClose={() => setNewProjectOpen(false)}

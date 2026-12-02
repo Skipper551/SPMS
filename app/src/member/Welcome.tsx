@@ -7,6 +7,7 @@ import { aiOnePaste, aiOpenMessage, aiPrompt, aiSnapshot, copyPending, copyText,
 import { chatGptUrl, ClaudeMark, claudeChatUrl, CopilotMark, copilotUrl, GEMINI_URL, GeminiMark, OpenAiMark, PerplexityMark, perplexityUrl } from '../ui/AiLogos'
 import { ErrorBox, toast } from '../ui/ui'
 import { Logo } from '../ui/Logo'
+import { useShortAiLink } from '../ui/useAiLink'
 
 export type WelcomeStep = 'name' | 'tour' | 'ai'
 
@@ -194,9 +195,10 @@ export function Tour(props: { snap: Snapshot; name: string; onBack?: () => void;
 /** The AI setup content, used on the first visit and again from the project menu. */
 export function AiSetupContent(props: { snap: Snapshot; name: string; aiKey: string }) {
   const [copied, setCopied] = useState<'' | 'prompt' | 'paste'>('')
+  const short = useShortAiLink()
   if (!props.aiKey) return <div class="error-box">This link doesn't include the AI link. Ask your PM to send you your personal link from SPMS, then open it.</div>
   const { project } = props.snap
-  const link = aiLink(project.id, props.aiKey)
+  const link = aiLink(project.id, props.aiKey, short)
   const message = aiOpenMessage(props.name, project.name, project.course, link)
   const prompt = aiPrompt(props.name, project.name, link)
   const copyPrompt = async () => {

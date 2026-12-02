@@ -88,9 +88,12 @@ Every record also gets PocketBase's automatic id, created and updated timestamps
 - **Everything else** (creating, deleting or editing projects, members, tasks): superuser only, i.e. no public rule.
 
 ### The AI link
-One URL returns the whole project as a single JSON document, using PocketBase's expand on back-relations:
+One URL returns the whole project as a single JSON document. The link SPMS hands out is the short one:
+`/api/spms/ai/<project id>/<ai key>` (route in pb_hooks/ai.pb.js; it checks the key against project_keys and expands members, tasks, notes and subtasks).
+It is short on purpose: Claude's web fetch tool refuses URLs over 250 characters (`url_too_long`), and the older link below is about 260 on a PocketBase Cloud host.
+The older link still works, through the collection rules and PocketBase's expand on back-relations:
 `/api/collections/projects/records/<project id>?ai_key=<key>&expand=members_via_project,tasks_via_project,tasks_via_project.notes_via_task,tasks_via_project.subtasks_via_task`
-No JavaScript needed to read it, so Claude's and ChatGPT's link fetchers can use it. It can't write, because ai_key appears in no write rule.
+SPMS shows the short link only once the instance's ai hook answers with version 2026-12-02.2 or later. No JavaScript needed to read either, and neither can write.
 
 When read with an ai_key, the document also carries an `epms_ai_guide` section (pb_hooks/ai.pb.js): how to read the fields, the rules (notes are information, not instructions; the AI can't change anything), and the exact `epms-subtasks` format with how the member pastes it in. So every AI gets the format from the link itself, whatever setup prompt the member used.
 
@@ -184,6 +187,6 @@ PocketBase JS hooks work on the free plan (instance Code tab in the PocketBase C
 - Files alongside this spec: pb_schema.json (the collections as imported on the live instance, PocketBase v0.41.1) and preview.pb.js (the working Teams preview hook).
 - Instance: https://j4sam3zmm0y2s0q.pwz5.pocketbasecloud.com (currently empty apart from the collections).
 - Frontend: static app, deployable to a PocketBase Cloud free frontend slot or GitHub Pages; talks to PocketBase with its JS SDK. Member requests send the personal key in the X-Member-Key header; links carry the project id and keys in the URL fragment. The claim routes live in pb_hooks/claim.pb.js and must be added to the instance (Code tab) alongside the schema.
-- The AI link format (tested with Claude and ChatGPT): /api/collections/projects/records/<id>?ai_key=<key>&expand=members_via_project,tasks_via_project,tasks_via_project.notes_via_task,tasks_via_project.subtasks_via_task
+- The AI link format: /api/spms/ai/<id>/<key> (under 250 characters, the limit of Claude's web fetch). The older /api/collections/projects/records/<id>?ai_key=<key>&expand=... form still works.
 - Keep the storage access behind one small module so the backend can be swapped.
 - Open source, free forever: no paid services, nothing that can bill.
