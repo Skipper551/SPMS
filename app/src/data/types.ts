@@ -252,6 +252,15 @@ export interface RetroResults {
   commends: { task: string; count: number }[]
   /** author is '' for an anonymous comment */
   comments: { text: string; author: string }[]
+  /** Their own self-review, shown next to the totals and never counted in them; null if they didn't fill one in */
+  self?: RetroSelf | null
+}
+
+/** What a member said about themselves in the retrospective. Only they ever see it. */
+export interface RetroSelf {
+  scores: Partial<Record<RetroScore, number>>
+  commends: string[]
+  comment: string
 }
 
 export interface RetroInfo {

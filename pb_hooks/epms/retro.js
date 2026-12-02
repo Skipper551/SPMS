@@ -9,6 +9,10 @@
 // who has submitted (the reminder lists who hasn't), never what. Comments carry an author only when the reviewer
 // chose to show their name. None of these collections has an API rule: only these hooks read or write them, and
 // a member only ever gets their own totals back, after the project is archived.
+//
+// Self-review: each member can also review themselves, with the same scores, commends and an optional note. It is
+// kept apart from the totals (retro_results.self, one per member), so the totals stay purely what teammates gave,
+// and only that member ever gets it back, next to their totals.
 
 const SCORES = ["overall", "quality", "punctuality"]
 /** Extra scores only for a member who is a PM. */
@@ -192,7 +196,7 @@ function start(app, projectId, dueIso, remindIso, appUrl) {
 
   const name = p.getString("name")
   const notified = notify(app, projectId,
-    name + " is wrapped up. The retrospective is open until " + shortDate(pbDate(due)) + ": open SPMS to review your teammates. " +
+    name + " is wrapped up. The retrospective is open until " + shortDate(pbDate(due)) + ": open SPMS to review yourself and your teammates. " +
     "Reviews are optional, you only ever see totals, and you choose whether your comments show your name.",
     { event: "retro_opened", due: new Date(due).toISOString() })
   return { closed: closed, notified: notified }
@@ -221,7 +225,6 @@ function clean(app, projectId, reviewerId, reviews) {
     const id = String((r && r.member) || "")
     const m = members[id]
     if (!m) throw new BadRequestError("One of those people isn't in this project any more. Reload and try again.")
-    if (id === reviewerId) throw new BadRequestError("You can't review yourself.")
     if (seen[id]) throw new BadRequestError("Each person can be reviewed once.")
     seen[id] = true
     const scores = {}
@@ -236,7 +239,7 @@ function clean(app, projectId, reviewerId, reviews) {
       if (commends.indexOf(tid) < 0) commends.push(tid)
     }
     const comment = String(r.comment || "").trim().slice(0, COMMENT_MAX)
-    out.push({ member: id, scores: scores, commends: commends, comment: comment, anonymous: r.anonymous !== false })
+    out.push({ member: id, self: id === reviewerId, scores: scores, commends: commends, comment: comment, anonymous: r.anonymous !== false })
   }
   return out
 }
@@ -268,6 +271,12 @@ function submit(app, projectId, reviewerId, reviews) {
         row = new Record(tx.findCollectionByNameOrId("retro_results"))
         row.set("project", projectId)
         row.set("member", it.member)
+      }
+      if (it.self) {
+        // Their own view of themselves: stored as given, never added to what teammates gave.
+        row.set("self", { scores: it.scores, commends: it.commends, comment: it.comment })
+        tx.save(row)
+        continue
       }
       for (const s of Object.keys(it.scores)) row.set(s, row.getFloat(s) + it.scores[s])
       if (it.commends.length) {
@@ -395,6 +404,12 @@ function info(app, projectId, memberId) {
   } catch (_) {
     counts = {}
   }
+  let self = null
+  try {
+    self = row ? JSON.parse(row.getString("self") || "null") : null
+  } catch (_) {
+    self = null
+  }
   const names = {}
   for (const m of members) names[m.id] = m.getString("name")
   // Sorted by their random ids, so the order says nothing about who wrote what or when.
@@ -409,6 +424,8 @@ function info(app, projectId, memberId) {
     averages: averages,
     commends: Object.keys(counts).map((t) => ({ task: t, count: counts[t] })),
     comments: comments,
+    // Their own self-review, or null if they didn't fill one in. Never part of the averages above.
+    self: self && self.scores ? { scores: self.scores, commends: Array.isArray(self.commends) ? self.commends : [], comment: String(self.comment || "") } : null,
   }
   return out
 }

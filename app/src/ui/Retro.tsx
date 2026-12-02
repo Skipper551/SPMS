@@ -3,11 +3,11 @@
 
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { retroInfo, submitRetro, type StoreError } from '../data/store'
-import type { Member, RetroInfo, RetroResults, RetroReview, RetroScore, Snapshot, Task } from '../data/types'
+import type { Member, RetroInfo, RetroResults, RetroReview, RetroScore, RetroSelf, Snapshot, Task } from '../data/types'
 import { PM_RETRO_SCORES, RETRO_SCORES, STATUS_LABEL } from '../data/types'
 import { load, save } from '../lib/util'
 import {
-  emptyReview, formatAvg, SCALE, SCORE_LABEL, SCORE_QUESTION, scoresFor, summaryFor, tasksOf, touched, workDivision, ZERO_HELP,
+  emptyReview, formatAvg, SCALE, SCORE_LABEL, SCORE_QUESTION, scoresFor, SELF_QUESTION, summaryFor, tasksOf, touched, workDivision, ZERO_HELP,
 } from '../lib/retro'
 import { Avatar, Dialog, ErrorBox, Loading, Toggle, toast } from './ui'
 
@@ -40,7 +40,7 @@ export function RetroScreen(props: { snap: Snapshot; meId: string; asPm?: string
         <div class="title-block">
           <span class="eyebrow">Archived project</span>
           <h1 class="h1">{snap.project.name}: your retrospective</h1>
-          <span class="muted small">Only you can see this page. Scores are totals from the whole group; nobody can see who gave what.</span>
+          <span class="muted small">Only you can see this page. Scores are totals from your teammates; nobody can see who gave what. Your self-review sits next to them and isn't counted in them.</span>
         </div>
         {info.results ? <Results snap={snap} meId={meId} results={info.results} /> : <ErrorBox error="No results for you in this project." />}
         <WorkDivision snap={snap} />
@@ -73,7 +73,8 @@ function draftKey(projectId: string, meId: string) {
 
 function ReviewForm(props: { snap: Snapshot; meId: string; asPm: string; info: RetroInfo; onSubmitted: () => void }) {
   const { snap, meId } = props
-  const people = snap.members.filter((m) => m.id !== meId)
+  // You first (your self-review), then everyone else.
+  const people = [...snap.members.filter((m) => m.id === meId), ...snap.members.filter((m) => m.id !== meId)]
   const key = draftKey(snap.project.id, meId)
   const [reviews, setReviews] = useState<Record<string, RetroReview>>(() => {
     let saved: Record<string, RetroReview> = {}
@@ -98,7 +99,8 @@ function ReviewForm(props: { snap: Snapshot; meId: string; asPm: string; info: R
     setBusy(true)
     setError(null)
     try {
-      const list = skip ? [] : people.map((m) => clip(m, reviews[m.id]))
+      // A self-review only goes when there's something in it.
+      const list = skip ? [] : people.filter((m) => m.id !== meId || touched(reviews[m.id])).map((m) => clip(m, reviews[m.id]))
       await submitRetro(snap.project.id, list, props.asPm)
       save(key, null)
       toast(skip ? 'Done. You skipped the reviews.' : 'Reviews submitted. Thank you.')
@@ -110,39 +112,36 @@ function ReviewForm(props: { snap: Snapshot; meId: string; asPm: string; info: R
     }
   }
 
-  if (!people.length) {
-    return <div class="retro"><section class="panel"><h1 class="h1">Nobody else to review</h1></section></div>
-  }
-
   return (
     <div class="retro" ref={top}>
       <div class="title-block">
         <span class="eyebrow">Retrospective, open until {retroDue(props.info.due)}</span>
-        <h1 class="h1">Review your teammates</h1>
+        <h1 class="h1">Review yourself and your teammates</h1>
         <span class="muted small">
           Optional and private: everyone only ever sees their own totals, never who gave which score. Comments are anonymous unless you choose to show your name.
+          Your self-review is just for you: it's shown next to your results and isn't counted in them.
           You submit once, at the end, and can't change it afterwards. {props.info.done} of {props.info.total} people have finished.
         </span>
       </div>
 
-      <div class="row retro-people" role="tablist" aria-label="Teammates">
+      <div class="row retro-people" role="tablist" aria-label="People to review">
         {people.map((m, i) => (
           <button key={m.id} type="button" role="tab" class="chip retro-person-chip" aria-selected={i === index} onClick={() => go(i)}>
             <Avatar snap={snap} memberId={m.id} size={20} />
-            {m.name}
+            {m.id === meId ? 'You' : m.name}
             {touched(reviews[m.id]) && <span class="retro-chip-mark">reviewed</span>}
           </button>
         ))}
       </div>
 
-      <PersonReview key={person.id} snap={snap} member={person} review={reviews[person.id]} onChange={(p) => set(person.id, p)} />
+      <PersonReview key={person.id} snap={snap} member={person} self={person.id === meId} review={reviews[person.id]} onChange={(p) => set(person.id, p)} />
 
       <div class="row retro-nav">
         <button type="button" class="btn btn-md" disabled={index === 0} onClick={() => go(index - 1)}>Previous</button>
         <div class="row" style={{ gap: '10px', marginLeft: 'auto' }}>
           <button type="button" class="btn-text" onClick={() => setConfirm('skip')}>Skip the retrospective</button>
           {index < people.length - 1
-            ? <button type="button" class="btn btn-primary btn-md" onClick={() => go(index + 1)}>Next: {people[index + 1].name}</button>
+            ? <button type="button" class="btn btn-primary btn-md" onClick={() => go(index + 1)}>Next: {people[index + 1].id === meId ? 'You' : people[index + 1].name}</button>
             : <button type="button" class="btn btn-primary btn-md" onClick={() => setConfirm('submit')}>Review and submit</button>}
         </div>
       </div>
@@ -161,21 +160,22 @@ function ReviewForm(props: { snap: Snapshot; meId: string; asPm: string; info: R
           }
         >
           {confirm === 'skip' ? (
-            <p class="muted" style={{ margin: 0 }}>Everyone gets a 0 from you, and you're counted as done, so the retrospective can finish early. You can't review later.</p>
+            <p class="muted" style={{ margin: 0 }}>Everyone gets a 0 from you, you skip your self-review, and you're counted as done, so the retrospective can finish early. You can't review later.</p>
           ) : (
             <div class="stack-sm">
               <ul class="retro-confirm-list">
                 {people.map((m) => {
                   const r = reviews[m.id]
+                  const self = m.id === meId
                   return (
                     <li key={m.id}>
-                      <strong style={{ fontWeight: 600 }}>{m.name}</strong>
+                      <strong style={{ fontWeight: 600 }}>{self ? 'You (self-review)' : m.name}</strong>
                       <span class="muted small">
                         {touched(r)
                           ? scoresFor(m).map((s) => `${SCORE_LABEL[s]} ${formatScore(r[s] ?? 0)}`).join(' · ') +
                             (r.commends.length ? ` · ${r.commends.length} commended` : '') +
-                            (r.comment.trim() ? (r.anonymous ? ' · anonymous comment' : ' · comment with your name') : '')
-                          : 'Not reviewed (counts as 0)'}
+                            (r.comment.trim() ? (self ? ' · note to yourself' : r.anonymous ? ' · anonymous comment' : ' · comment with your name') : '')
+                          : self ? 'Not filled in' : 'Not reviewed (counts as 0)'}
                       </span>
                     </li>
                   )
@@ -200,27 +200,28 @@ function clip(m: Member, r: RetroReview): RetroReview {
   return out
 }
 
-function PersonReview(props: { snap: Snapshot; member: Member; review: RetroReview; onChange: (p: Partial<RetroReview>) => void }) {
-  const { snap, member: m, review: r } = props
+function PersonReview(props: { snap: Snapshot; member: Member; self: boolean; review: RetroReview; onChange: (p: Partial<RetroReview>) => void }) {
+  const { snap, member: m, review: r, self } = props
+  const ask = self ? SELF_QUESTION : SCORE_QUESTION
   const tasks = tasksOf(snap, m.id)
   const toggleCommend = (id: string) => props.onChange({ commends: r.commends.includes(id) ? r.commends.filter((x) => x !== id) : [...r.commends, id] })
   return (
-    <section class="panel retro-person" aria-label={`Review of ${m.name}`}>
+    <section class="panel retro-person" aria-label={self ? 'Your self-review' : `Review of ${m.name}`}>
       <div class="row" style={{ gap: '12px' }}>
         <Avatar snap={snap} memberId={m.id} size={36} />
         <div class="stack-xs">
-          <h2 class="h2">{m.name}{m.is_pm && <span class="tag-pm" style={{ marginLeft: '8px' }}>PM</span>}</h2>
-          {m.role && <span class="muted small">{m.role}</span>}
+          <h2 class="h2">{self ? 'You' : m.name}{m.is_pm && <span class="tag-pm" style={{ marginLeft: '8px' }}>PM</span>}</h2>
+          {self ? <span class="muted small">Self-review. Only you see it, next to your results, and it isn't counted in them.</span> : m.role && <span class="muted small">{m.role}</span>}
         </div>
       </div>
-      <p class="muted small" style={{ margin: 0 }}>{ZERO_HELP}</p>
+      <p class="muted small" style={{ margin: 0 }}>{self ? 'Be honest: this is for your own retrospective. Leave a score on "Not enough to say" to skip it.' : ZERO_HELP}</p>
 
-      <ScoreRow score="overall" value={r.overall} onChange={(v) => props.onChange({ overall: v })} />
+      <ScoreRow score="overall" question={ask.overall} value={r.overall} onChange={(v) => props.onChange({ overall: v })} />
 
-      <ScoreRow score="quality" value={r.quality} onChange={(v) => props.onChange({ quality: v })}>
+      <ScoreRow score="quality" question={ask.quality} value={r.quality} onChange={(v) => props.onChange({ quality: v })}>
         {tasks.length > 0 && (
           <div class="stack-sm">
-            <span class="muted small">Their tasks. Commend the ones that were really well done.</span>
+            <span class="muted small">{self ? 'Your tasks. Commend the ones you think you did really well.' : 'Their tasks. Commend the ones that were really well done.'}</span>
             <ul class="retro-tasks">
               {tasks.map((t) => <TaskCommend key={t.id} snap={snap} task={t} memberId={m.id} on={r.commends.includes(t.id)} onToggle={() => toggleCommend(t.id)} />)}
             </ul>
@@ -228,36 +229,36 @@ function PersonReview(props: { snap: Snapshot; member: Member; review: RetroRevi
         )}
       </ScoreRow>
 
-      <ScoreRow score="punctuality" value={r.punctuality} onChange={(v) => props.onChange({ punctuality: v })} />
+      <ScoreRow score="punctuality" question={ask.punctuality} value={r.punctuality} onChange={(v) => props.onChange({ punctuality: v })} />
 
       {m.is_pm && (
         <div class="stack retro-pm-block">
           <span class="eyebrow">As the PM</span>
-          {PM_RETRO_SCORES.map((s) => <ScoreRow key={s} score={s} value={r[s] ?? 0} onChange={(v) => props.onChange({ [s]: v })} />)}
+          {PM_RETRO_SCORES.map((s) => <ScoreRow key={s} score={s} question={ask[s]} value={r[s] ?? 0} onChange={(v) => props.onChange({ [s]: v })} />)}
         </div>
       )}
 
       <div class="stack-sm">
-        <label class="field-label" for={`retro-comment-${m.id}`}>Comment for {m.name} (optional)</label>
+        <label class="field-label" for={`retro-comment-${m.id}`}>{self ? 'Note to yourself (optional)' : `Comment for ${m.name} (optional)`}</label>
         <textarea id={`retro-comment-${m.id}`} class="textarea" rows={3} maxLength={2000} value={r.comment}
-          placeholder="What went well, and what could be better next time?"
+          placeholder={self ? 'What went well for you, and what would you do differently next time?' : 'What went well, and what could be better next time?'}
           onInput={(e) => props.onChange({ comment: (e.target as HTMLTextAreaElement).value })} />
-        <div class="row" style={{ gap: '10px' }}>
+        {!self && <div class="row" style={{ gap: '10px' }}>
           <Toggle accent checked={r.anonymous} onChange={(v) => props.onChange({ anonymous: v })} label="Anonymous" />
           <span class="muted xsmall">{r.anonymous ? `${m.name} sees the comment without your name.` : `${m.name} sees your name with this comment.`}</span>
-        </div>
+        </div>}
       </div>
     </section>
   )
 }
 
-function ScoreRow(props: { score: RetroScore; value: number; onChange: (v: number) => void; children?: preact.ComponentChildren }) {
+function ScoreRow(props: { score: RetroScore; question: string; value: number; onChange: (v: number) => void; children?: preact.ComponentChildren }) {
   const id = `retro-${props.score}`
   return (
     <div class="stack-sm retro-score">
       <div class="stack-xs">
         <span class="field-label" id={id}>{SCORE_LABEL[props.score]}</span>
-        <span class="muted small">{SCORE_QUESTION[props.score]}</span>
+        <span class="muted small">{props.question}</span>
       </div>
       <div class="retro-scale" role="radiogroup" aria-labelledby={id}>
         {SCALE.map((p) => (
@@ -325,12 +326,13 @@ function Results(props: { snap: Snapshot; meId: string; results: RetroResults })
   const scores: RetroScore[] = res.is_pm ? [...RETRO_SCORES, ...PM_RETRO_SCORES] : RETRO_SCORES
   const counts = new Map(res.commends.map((c) => [c.task, c.count]))
   const tasks = tasksOf(snap, props.meId).sort((a, b) => (counts.get(b.id) ?? 0) - (counts.get(a.id) ?? 0))
+  const self: RetroSelf | null = res.self ?? null
   return (
     <>
       <section class="panel">
         <div class="row" style={{ justifyContent: 'space-between' }}>
           <h2 class="eyebrow">Your scores</h2>
-          <span class="muted small">{res.reviewed_by} of {res.teammates} teammates sent reviews. Skipped reviews count as 0.</span>
+          <span class="muted small">{res.reviewed_by} of {res.teammates} teammates sent reviews. Skipped reviews count as 0.{self ? ' Your self-review is shown alongside, not counted.' : ''}</span>
         </div>
         <div class="retro-results">
           {scores.map((s) => {
@@ -342,6 +344,7 @@ function Results(props: { snap: Snapshot; meId: string; results: RetroResults })
                   <span class="retro-avg">{formatAvg(avg)}</span>
                 </div>
                 <ScoreBar avg={avg} />
+                {self && <span class="muted xsmall retro-self">You gave yourself {formatScore(self.scores[s] ?? 0)}{selfGap(avg, self.scores[s] ?? 0)}</span>}
                 <span class="small">{summaryFor(s, avg)}</span>
               </div>
             )
@@ -352,7 +355,7 @@ function Results(props: { snap: Snapshot; meId: string; results: RetroResults })
       {tasks.length > 0 && (
         <section class="panel">
           <h2 class="eyebrow">Your tasks</h2>
-          <span class="muted small">How many teammates commended each one as really well done.</span>
+          <span class="muted small">How many teammates commended each one as really well done{self?.commends.length ? ', and which ones you commended yourself' : ''}.</span>
           <ul class="retro-tasks">
             {tasks.map((t) => {
               const n = counts.get(t.id) ?? 0
@@ -362,7 +365,10 @@ function Results(props: { snap: Snapshot; meId: string; results: RetroResults })
                     <span class="retro-task-title">{t.title}</span>
                     <span class="muted xsmall">{t.owner === props.meId ? 'Led' : 'Helped'}{t.closed_from ? ' · closed at wrap-up' : ''}</span>
                   </div>
-                  <span class={n ? 'commend-count is-on' : 'commend-count'}>{n ? `${n} commended` : 'No commends'}</span>
+                  <div class="row" style={{ gap: '8px', flex: 'none' }}>
+                    {self?.commends.includes(t.id) && <span class="muted xsmall">You commended it</span>}
+                    <span class={n ? 'commend-count is-on' : 'commend-count'}>{n ? `${n} commended` : 'No commends'}</span>
+                  </div>
                 </li>
               )
             })}
@@ -380,8 +386,24 @@ function Results(props: { snap: Snapshot; meId: string; results: RetroResults })
           </blockquote>
         ))}
       </section>
+
+      {self?.comment && (
+        <section class="panel">
+          <h2 class="eyebrow">Your note to yourself</h2>
+          <blockquote class="retro-comment">
+            <p>{self.comment}</p>
+          </blockquote>
+        </section>
+      )}
     </>
   )
+}
+
+/** How a self-score compares with what teammates gave, in words. Within half a point counts as the same. */
+function selfGap(avg: number, mine: number): string {
+  const d = mine - avg
+  if (Math.abs(d) < 0.5) return ', in line with your teammates'
+  return d > 0 ? ', higher than your teammates did' : ', lower than your teammates did'
 }
 
 /** -2 to +2, filled from the middle. */

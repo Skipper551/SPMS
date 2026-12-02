@@ -77,8 +77,8 @@ const SECTIONS: { title: string; note: string; items: { label: string; what: str
     title: 'Member, after the project',
     note: 'Startup pitch is in its retrospective; Lab report is archived with results.',
     items: [
-      { label: 'Retrospective form as Ala', what: 'Review Pat and Jimmy, commend tasks, comment.', run: () => go(`../#${asMember(DEMO.retro, 'Ala', true)}`)() },
-      { label: 'Archive and results as Ala', what: 'Averages, commends and comments, work division.', run: () => go(`../#${asMember(DEMO.archived, 'Ala', true)}`)() },
+      { label: 'Retrospective form as Ala', what: 'Review yourself, then Pat and Jimmy: commend tasks, comment.', run: () => go(`../#${asMember(DEMO.retro, 'Ala', true)}`)() },
+      { label: 'Archive and results as Ala', what: 'Averages next to the self-review, commends, comments, work division.', run: () => go(`../#${asMember(DEMO.archived, 'Ala', true)}`)() },
     ],
   },
   {

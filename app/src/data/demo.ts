@@ -158,8 +158,9 @@ function seed(): Db {
   for (const [title, owner] of [['Run the titration', a.Ala], ['Record the measurements', a.Zoe], ['Write the method section', a.Jimmy], ['Write the discussion', a.Jimmy], ['Plan the experiments', a.Pat]] as const) {
     lab[title] = add('tasks', { project: p3.id, title, owner, helpers: [], everyone: false, due_date: day(-22), status: 'done', priority: '', closed_from: '', mini: false, links: [], blocked_by_tasks: [], blocked_by_members: [] }).id
   }
-  const results = (is_pm: boolean, avg: Record<string, number>, commends: [string, number][], comments: { text: string; author: string }[]) => ({
+  const results = (is_pm: boolean, avg: Record<string, number>, commends: [string, number][], comments: { text: string; author: string }[], self: { scores: Record<string, number>; commends: string[]; comment: string } | null = null) => ({
     is_pm, teammates: 3, reviewed_by: 3, averages: avg, commends: commends.map(([t, count]) => ({ task: lab[t], count })), comments,
+    self: self && { ...self, commends: self.commends.map((t) => lab[t]) },
   })
 
   return {
@@ -169,10 +170,12 @@ function seed(): Db {
       [p3.id]: {
         submitted: Object.values(a),
         results: {
-          [a.Ala]: results(false, { overall: 1.67, quality: 1.33, punctuality: -0.33 }, [['Run the titration', 2]], [{ text: 'Your titration results were spot on.', author: '' }, { text: 'Thanks for staying late on Thursday!', author: 'Zoe' }]),
+          [a.Ala]: results(false, { overall: 1.67, quality: 1.33, punctuality: -0.33 }, [['Run the titration', 2]], [{ text: 'Your titration results were spot on.', author: '' }, { text: 'Thanks for staying late on Thursday!', author: 'Zoe' }],
+            { scores: { overall: 1, quality: 2, punctuality: 1 }, commends: ['Run the titration'], comment: 'Start the write-up earlier next time instead of the night before.' }),
           [a.Jimmy]: results(false, { overall: 1, quality: 1.67, punctuality: 1 }, [['Write the discussion', 3], ['Write the method section', 1]], [{ text: 'The discussion tied everything together.', author: '' }]),
           [a.Zoe]: results(false, { overall: 1.33, quality: 1, punctuality: 2 }, [['Record the measurements', 1]], []),
-          [a.Pat]: results(true, { overall: 1.33, quality: 1, punctuality: 1.67, organization: 1.67, communication: 0.67, fairness: 1.33 }, [['Plan the experiments', 2]], [{ text: 'Clear plan, but more check-ins mid-week would help.', author: '' }]),
+          [a.Pat]: results(true, { overall: 1.33, quality: 1, punctuality: 1.67, organization: 1.67, communication: 0.67, fairness: 1.33 }, [['Plan the experiments', 2]], [{ text: 'Clear plan, but more check-ins mid-week would help.', author: '' }],
+            { scores: { overall: 1, quality: 1, punctuality: 1, organization: 2, communication: 2, fairness: 1 }, commends: [], comment: '' }),
         },
       },
     },
