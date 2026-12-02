@@ -1,7 +1,7 @@
 // First visit: pick your name, a three-step tour, then AI setup with the project's real AI link.
 
 import { useState } from 'preact/hooks'
-import { aiLink, backendHost, fetchAiDocument } from '../data/store'
+import { aiLink, fetchAiDocument } from '../data/store'
 import type { JoinInfo, Snapshot } from '../data/types'
 import { aiOnePaste, aiOpenMessage, aiPrompt, aiSnapshot, copyPending, copyText, joinNames, pms } from '../lib/util'
 import { chatGptUrl, ClaudeMark, claudeChatUrl, OpenAiMark } from '../ui/AiLogos'
@@ -191,29 +191,6 @@ export function Tour(props: { snap: Snapshot; name: string; onBack?: () => void;
   )
 }
 
-/** One-time Claude setting so the AI can open the instance's address. Shared by the member AI setup and Import tasks. */
-export function AllowAddress(props: { fallback: string }) {
-  const host = backendHost()
-  const [copied, setCopied] = useState(false)
-  return (
-    <div class="stack-sm">
-      <div class="link-box">
-        <code>{host}</code>
-        <button type="button" class="btn btn-soft btn-sm" onClick={async () => { const ok = await copyText(host); setCopied(ok); if (!ok) toast("Couldn't copy.", true) }}>{copied ? 'Copied' : 'Copy address'}</button>
-      </div>
-      <ol class="allow-steps">
-        <li>In Claude, open <strong>Settings</strong>, then <strong>Capabilities</strong>.</li>
-        <li>Make sure <strong>Code execution and file creation</strong> (or Create and edit files) is on.</li>
-        <li>Under network access, allow specific domains and paste the address. Choosing all domains works too.</li>
-      </ol>
-      <span class="muted xsmall">
-        Easier: just ask Claude about the project. If it says "Your network settings block this website", tap Settings in that message and add the address there. On a
-        school or work Claude account the setting may be locked; only the account's owner can add it. {props.fallback}
-      </span>
-    </div>
-  )
-}
-
 /** The AI setup content, used on the first visit and again from the project menu. */
 export function AiSetupContent(props: { snap: Snapshot; name: string; aiKey: string }) {
   const [copied, setCopied] = useState<'' | 'prompt' | 'paste'>('')
@@ -241,13 +218,6 @@ export function AiSetupContent(props: { snap: Snapshot; name: string; aiKey: str
         <a class="ai-open-btn" href={chatGptUrl(message)} target="_blank" rel="noopener noreferrer"><OpenAiMark size={22} /><span>Open in ChatGPT</span></a>
       </div>
       <span class="muted small">It opens a chat that reads your project, sums up the guidelines and your tasks, and helps you keep it for later. Just press send.</span>
-      <details class="ai-live">
-        <summary>Claude says the website is blocked?</summary>
-        <div class="stack-sm small soft">
-          <span>Claude needs your permission once to open your group's project.</span>
-          <AllowAddress fallback='Until then, use "Another AI, or no AI?" below.' />
-        </div>
-      </details>
       <details class="ai-live">
         <summary>Another AI, or no AI?</summary>
         <div class="stack-sm small soft">

@@ -8,6 +8,9 @@ SPMS uses version numbers like 0.6.1. Every pull request that changes the app bu
 
 The footer of every page shows the version and the commit it was built from, for example "SPMS v0.6.1 · ebbf81d".
 
+## 0.22.1
+- Removed the "Claude says the website is blocked?" box from the member AI setup, and the matching "Claude says the AI link is blocked?" box from Import tasks. The message that Open in Claude types already tells Claude to walk the member through allowing the address, so the extra steps were no longer needed.
+
 ## 0.22.0
 - Self-review in the retrospective: everyone, the PM included, now reviews themselves first, with the same scores, task commends and an optional note to themselves. It is optional, and an empty one isn't sent.
 - The self-review is kept apart from what teammates gave: it is not added to the averages, the commend counts or the comments, so those stay purely peer feedback. Once the project is archived, each person sees their self-scores next to their averages ("You gave yourself +1, higher than your teammates did"), which of their tasks they commended, and their note. Nobody else ever sees it.

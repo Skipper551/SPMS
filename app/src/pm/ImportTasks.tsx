@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'preact/hooks'
-import { AllowAddress } from '../member/Welcome'
 import { addNote, createMember, createSubtasks, createTask, updateProject, updateTask, type StoreError } from '../data/store'
 import type { Snapshot } from '../data/types'
 import { PRIORITY_LABEL, STATUS_LABEL } from '../data/types'
@@ -167,10 +166,6 @@ export function ImportTasksDialog(props: { snap: Snapshot; pmAuthorId: string; a
             <a class="btn btn-soft btn-sm" href="./spms-task-plan.zip" download>Download the Claude skill</a>
           </div>
           <span class="muted xsmall">To install the skill, upload the downloaded file under Skills in Claude's settings.</span>
-          <details class="ai-live">
-            <summary>Claude says the AI link is blocked?</summary>
-            <AllowAddress fallback="The instructions also list the members, deadline, guidelines and tasks, so Claude can plan without the link." />
-          </details>
         </div>
         <div class="field">
           <label class="field-label" for="import-text">Task file</label>

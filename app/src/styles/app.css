@@ -579,13 +579,10 @@ h1, h2, h3 { margin: 0; }
 .safe-body p:last-child { margin-bottom: 0; }
 @media (max-width: 560px) { .safe-body { padding-left: 14px; } }
 
-/* AI setup: numbered steps, the instructions box kept short, the Claude setting, and the fallback */
-.allow-steps strong { color: var(--text); font-weight: 500; }
-.allow-steps { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; list-style: lower-alpha; }
+/* AI setup: collapsed fallback boxes */
 .ai-live { border: 1px dashed var(--line-strong); border-radius: 12px; padding: 12px 16px; }
 .ai-live summary { cursor: pointer; color: var(--soft); font-size: 14px; }
 .ai-live[open] summary { margin-bottom: 10px; }
-.card .ai-live { padding: 10px 14px; }
 
 /* Member AI setup: two big "open in your AI" buttons */
 .ai-open { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }

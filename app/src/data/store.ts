@@ -219,15 +219,6 @@ export async function fetchAiDocument(projectId: string, aiKey: string): Promise
   return JSON.stringify(strip(doc))
 }
 
-/** The instance's host name, for telling members which address to allow in their AI's settings. */
-export function backendHost(): string {
-  try {
-    return new URL(baseUrl).host
-  } catch {
-    return baseUrl
-  }
-}
-
 // ---------- whole project ----------
 
 /** Load a project with its members, tasks and notes in one request. */
