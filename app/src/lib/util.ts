@@ -279,6 +279,11 @@ export function aiPrompt(who: string, projectName: string, link: string): string
   ].join('\n')
 }
 
+/** The short message the Open in Claude / ChatGPT buttons type for the member. The AI link's guide does the rest. */
+export function aiOpenMessage(who: string, projectName: string, course: string, link: string): string {
+  return `I'm ${who} and I'm joining the group project "${projectName}"${course ? ` for my ${course} class` : ''}. Help me get set up with the project guidelines [here](${link}).`
+}
+
 /** A one-paste fallback for when the AI can't open the link: the instructions with the project inline. */
 export function aiOnePaste(who: string, projectName: string, link: string, snapshot: string): string {
   return `${aiPrompt(who, projectName, link)}\n\nThe project as it is right now:\n\n${snapshot}`

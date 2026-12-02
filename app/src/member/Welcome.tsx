@@ -3,7 +3,8 @@
 import { useState } from 'preact/hooks'
 import { aiLink, backendHost, fetchAiDocument } from '../data/store'
 import type { JoinInfo, Snapshot } from '../data/types'
-import { aiOnePaste, aiPrompt, aiSnapshot, copyPending, copyText, joinNames, pms } from '../lib/util'
+import { aiOnePaste, aiOpenMessage, aiPrompt, aiSnapshot, copyPending, copyText, joinNames, pms } from '../lib/util'
+import { chatGptUrl, ClaudeMark, claudeChatUrl, OpenAiMark } from '../ui/AiLogos'
 import { ErrorBox, toast } from '../ui/ui'
 import { Logo } from '../ui/Logo'
 
@@ -216,17 +217,18 @@ export function AllowAddress(props: { fallback: string }) {
 /** The AI setup content, used on the first visit and again from the project menu. */
 export function AiSetupContent(props: { snap: Snapshot; name: string; aiKey: string }) {
   const [copied, setCopied] = useState<'' | 'prompt' | 'paste'>('')
-  const folder = props.snap.project.course || props.snap.project.name
   if (!props.aiKey) return <div class="error-box">This link doesn't include the AI link. Ask your PM to send you your personal link from SPMS, then open it.</div>
-  const link = aiLink(props.snap.project.id, props.aiKey)
-  const prompt = aiPrompt(props.name, props.snap.project.name, link)
+  const { project } = props.snap
+  const link = aiLink(project.id, props.aiKey)
+  const message = aiOpenMessage(props.name, project.name, project.course, link)
+  const prompt = aiPrompt(props.name, project.name, link)
   const copyPrompt = async () => {
     const ok = await copyText(prompt)
     setCopied(ok ? 'prompt' : '')
-    if (!ok) toast("Couldn't copy. Select the text and copy it by hand.", true)
+    if (!ok) toast("Couldn't copy.", true)
   }
   const copyOnePaste = async () => {
-    const text = fetchAiDocument(props.snap.project.id, props.aiKey).then((json) => aiOnePaste(props.name, props.snap.project.name, link, aiSnapshot(props.snap.project.name, json)))
+    const text = fetchAiDocument(project.id, props.aiKey).then((json) => aiOnePaste(props.name, project.name, link, aiSnapshot(project.name, json)))
     const ok = await copyPending(text)
     setCopied(ok ? 'paste' : '')
     toast(ok ? 'Copied. Paste it into your AI.' : "Couldn't copy. Try again.", !ok)
@@ -234,25 +236,27 @@ export function AiSetupContent(props: { snap: Snapshot; name: string; aiKey: str
 
   return (
     <>
-      <ol class="ai-steps">
-        <li>
-          <span><strong>Let Claude open your project</strong> (once). Claude blocks unknown websites until you allow them.</span>
-          <AllowAddress fallback={'Until then, use "Can\'t change the setting?" below.'} />
-        </li>
-        <li>
-          <span><strong>Create a Project called "{folder}"</strong> in Claude or ChatGPT and paste this into its instructions.</span>
-          <div class="prompt-box ai-prompt" aria-label="Instructions to paste into your AI">{prompt}</div>
-          <div class="row">
-            <button type="button" class="btn btn-primary btn-md" onClick={copyPrompt}>{copied === 'prompt' ? 'Copied' : 'Copy instructions'}</button>
-          </div>
-        </li>
-        <li><span><strong>Ask about the group project</strong> in any chat inside that Project. It reads the live project every time.</span></li>
-      </ol>
+      <div class="ai-open">
+        <a class="ai-open-btn" href={claudeChatUrl(message)} target="_blank" rel="noopener noreferrer"><ClaudeMark size={22} /><span>Open in Claude</span></a>
+        <a class="ai-open-btn" href={chatGptUrl(message)} target="_blank" rel="noopener noreferrer"><OpenAiMark size={22} /><span>Open in ChatGPT</span></a>
+      </div>
+      <span class="muted small">It opens a chat that reads your project, sums up the guidelines and your tasks, and helps you keep it for later. Just press send.</span>
       <details class="ai-live">
-        <summary>Can't change the setting?</summary>
+        <summary>Claude says the website is blocked?</summary>
         <div class="stack-sm small soft">
-          <span>Copy the instructions with the project as it is right now and paste them into a chat. It won't update by itself, so copy it again when things change.</span>
-          <div><button type="button" class="btn btn-soft btn-sm" onClick={copyOnePaste}>{copied === 'paste' ? 'Copied' : 'Copy with the project included'}</button></div>
+          <span>Claude needs your permission once to open your group's project.</span>
+          <AllowAddress fallback='Until then, use "Another AI, or no AI?" below.' />
+        </div>
+      </details>
+      <details class="ai-live">
+        <summary>Another AI, or no AI?</summary>
+        <div class="stack-sm small soft">
+          <span>For Gemini, Copilot or another AI, copy the instructions and paste them into a chat or its project instructions.</span>
+          <div class="row">
+            <button type="button" class="btn btn-soft btn-sm" onClick={copyPrompt}>{copied === 'prompt' ? 'Copied' : 'Copy instructions'}</button>
+            <button type="button" class="btn btn-soft btn-sm" onClick={copyOnePaste}>{copied === 'paste' ? 'Copied' : 'Copy with the project included'}</button>
+          </div>
+          <span class="muted xsmall">"With the project included" works even if the AI can't open links, but it won't update by itself. Don't use AI? Skip this: everything you need is in SPMS.</span>
         </div>
       </details>
     </>
@@ -263,15 +267,15 @@ export function AiSetup(props: { snap: Snapshot; name: string; aiKey: string; on
   return (
     <WelcomeShell step="ai">
       <div class="stack-sm">
-        <span class="muted small">Last step, optional</span>
-        <h1 class="h1-xl">Connect your AI</h1>
+        <span class="muted small">Last step</span>
+        <h1 class="h1-xl">Bring your AI along</h1>
         <p class="muted" style={{ margin: 0 }}>
-          Set this up once and your AI always knows the live project: who's doing what, what's blocked, and the PM's guidelines. Then just ask it things like "what should I do next?"
+          Your AI can read the live project: who's doing what, what's blocked, and the PM's guidelines. Then just ask it things like "what should I do next?"
         </p>
       </div>
       <AiSetupContent snap={props.snap} name={props.name} aiKey={props.aiKey} />
       <div>
-        <button type="button" class="btn btn-soft btn-lg" onClick={props.onDone}>Go to my tasks</button>
+        <button type="button" class="btn btn-soft btn-lg" onClick={props.onDone}>Done, go to my tasks</button>
       </div>
     </WelcomeShell>
   )
