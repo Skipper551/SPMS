@@ -8,8 +8,9 @@ SPMS uses version numbers like 0.6.1. Every pull request that changes the app bu
 
 The footer of every page shows the version and the commit it was built from, for example "SPMS v0.6.1 · ebbf81d".
 
-## 0.22.1
-- Removed the "Claude says the website is blocked?" box from the member AI setup, and the matching "Claude says the AI link is blocked?" box from Import tasks. The message that Open in Claude types already tells Claude to walk the member through allowing the address, so the extra steps were no longer needed.
+## 0.23.0
+- Member AI setup: Gemini, Copilot and Perplexity now sit in a row of smaller buttons under the big Open in Claude and Open in ChatGPT buttons. Copilot and Perplexity open with the same short message already typed. Gemini can't take a message from a link, so its button copies the message and opens Gemini for you to paste it.
+- Removed the "Claude says the website is blocked?" box from the member AI setup, and the matching "Claude says the AI link is blocked?" box from Import tasks. The message the buttons type already tells the AI to walk the member through allowing the address, so the extra steps were no longer needed.
 
 ## 0.22.0
 - Self-review in the retrospective: everyone, the PM included, now reviews themselves first, with the same scores, task commends and an optional note to themselves. It is optional, and an empty one isn't sent.

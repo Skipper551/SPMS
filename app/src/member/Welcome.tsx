@@ -4,7 +4,7 @@ import { useState } from 'preact/hooks'
 import { aiLink, fetchAiDocument } from '../data/store'
 import type { JoinInfo, Snapshot } from '../data/types'
 import { aiOnePaste, aiOpenMessage, aiPrompt, aiSnapshot, copyPending, copyText, joinNames, pms } from '../lib/util'
-import { chatGptUrl, ClaudeMark, claudeChatUrl, OpenAiMark } from '../ui/AiLogos'
+import { chatGptUrl, ClaudeMark, claudeChatUrl, CopilotMark, copilotUrl, GEMINI_URL, GeminiMark, OpenAiMark, PerplexityMark, perplexityUrl } from '../ui/AiLogos'
 import { ErrorBox, toast } from '../ui/ui'
 import { Logo } from '../ui/Logo'
 
@@ -217,11 +217,19 @@ export function AiSetupContent(props: { snap: Snapshot; name: string; aiKey: str
         <a class="ai-open-btn" href={claudeChatUrl(message)} target="_blank" rel="noopener noreferrer"><ClaudeMark size={22} /><span>Open in Claude</span></a>
         <a class="ai-open-btn" href={chatGptUrl(message)} target="_blank" rel="noopener noreferrer"><OpenAiMark size={22} /><span>Open in ChatGPT</span></a>
       </div>
-      <span class="muted small">It opens a chat that reads your project, sums up the guidelines and your tasks, and helps you keep it for later. Just press send.</span>
+      <div class="ai-more">
+        <a class="ai-chip" href={GEMINI_URL} target="_blank" rel="noopener noreferrer"
+          onClick={() => { void copyText(message).then((ok) => toast(ok ? 'Message copied. Paste it into Gemini and send.' : "Couldn't copy. Use \"Another AI, or no AI?\" below.", !ok)) }}>
+          <GeminiMark /><span>Gemini</span>
+        </a>
+        <a class="ai-chip" href={copilotUrl(message)} target="_blank" rel="noopener noreferrer"><CopilotMark /><span>Copilot</span></a>
+        <a class="ai-chip" href={perplexityUrl(message)} target="_blank" rel="noopener noreferrer"><PerplexityMark /><span>Perplexity</span></a>
+      </div>
+      <span class="muted small">It opens a chat that reads your project, sums up the guidelines and your tasks, and helps you keep it for later. Just press send. Gemini can't take a typed message from a link, so its button copies the message for you to paste.</span>
       <details class="ai-live">
         <summary>Another AI, or no AI?</summary>
         <div class="stack-sm small soft">
-          <span>For Gemini, Copilot or another AI, copy the instructions and paste them into a chat or its project instructions.</span>
+          <span>For any other AI, copy the instructions and paste them into a chat or its project instructions.</span>
           <div class="row">
             <button type="button" class="btn btn-soft btn-sm" onClick={copyPrompt}>{copied === 'prompt' ? 'Copied' : 'Copy instructions'}</button>
             <button type="button" class="btn btn-soft btn-sm" onClick={copyOnePaste}>{copied === 'paste' ? 'Copied' : 'Copy with the project included'}</button>

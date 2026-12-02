@@ -594,6 +594,7 @@ h1, h2, h3 { margin: 0; }
 .ai-open-btn:hover { border-color: var(--accent, #6CA0FF); background: var(--sunk); }
 .ai-open-btn:focus-visible { outline: 2px solid var(--accent, #6CA0FF); outline-offset: 2px; }
 @media (max-width: 520px) { .ai-open { grid-template-columns: 1fr; } }
+.ai-more { display: flex; flex-wrap: wrap; gap: 8px; }
 
 /* Test mode menu (/test/) */
 .test-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
