@@ -8,4 +8,7 @@ import '../styles/app.css'
 import { PmApp } from './PmApp'
 import { VersionFooter } from '../ui/ui'
 
+import { mountDemoBar } from '../lib/demoFlag'
+
+mountDemoBar('./test/')
 render(<><PmApp /><VersionFooter /></>, document.getElementById('app')!)

@@ -27,7 +27,7 @@ export default defineConfig({
   },
   build: {
     rollupOptions: {
-      input: { member: 'index.html', pm: 'pm.html' },
+      input: { member: 'index.html', pm: 'pm.html', test: 'test/index.html' },
     },
   },
 })

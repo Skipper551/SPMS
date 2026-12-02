@@ -6,6 +6,10 @@ import '@fontsource/inter/600.css'
 import '@fontsource/space-grotesk/500.css'
 import '@fontsource/space-grotesk/600.css'
 
+import { mountDemoBar } from '../lib/demoFlag'
+
+mountDemoBar('./test/')
+
 if (document.documentElement.classList.contains('as-app')) {
   document.getElementById('landing')?.remove()
   import('./app')
