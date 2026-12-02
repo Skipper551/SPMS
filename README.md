@@ -1,5 +1,8 @@
 # SPMS
 
+> [!WARNING]
+> **Vibe coded.** SPMS was built largely with AI assistance. It may contain bugs, so review it before relying on it, and use it at your own risk.
+
 **Student Project Management System** (previously EPMS, and before that Group Hub).
 
 Free, open-source project management for university group projects of 3 to 7 people. Built around the **Swim method** (Swim Education Project Management Method, name work in progress): every group has one project manager (PM) who runs the board, and everyone else just does their tasks.
