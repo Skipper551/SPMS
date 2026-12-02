@@ -8,6 +8,11 @@ SPMS uses version numbers like 0.6.1. Every pull request that changes the app bu
 
 The footer of every page shows the version and the commit it was built from, for example "SPMS v0.6.1 · ebbf81d".
 
+## 0.21.0
+- Archived projects get their own page. They no longer fill up the project menu: the PM's menu has an "Archived projects" button (with a count) that opens a list of every archived project, newest first, with its course and archive date. Opening one shows your results and how the work was divided, read-only, as before.
+- Members get the same: archived projects on this device move out of "Your other projects" into an "Archived projects" page from the menu. The page remembers which projects are archived the first time you open them after they're archived.
+- Direct links: `pm.html#archived` for the PM and `#archived` for members. Test mode has both pages under "Member, after the project" and "Project manager".
+
 ## 0.20.0
 - Test mode at /test/: one page that jumps straight to any screen of SPMS, as the PM or a member, on sample data. Landing page, set up guide, joining with the group link, the tour and AI setup, My tasks (two members), the retrospective form and the archive with results, the PM's log in, finish setup, board, retrospective and archive. Everything runs in that browser tab: nothing is sent to a real instance, real groups and sign-ins in the browser are untouched, and it ends when the tab closes. A bar at the bottom of every page leads back to the menu or out. Not linked from the app.
 

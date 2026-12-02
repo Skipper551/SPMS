@@ -22,6 +22,7 @@ import { AddSubtasksDialog } from '../ui/Subtasks'
 import { GroupView } from '../ui/Group'
 import { Logo } from '../ui/Logo'
 import { RetroScreen } from '../ui/Retro'
+import { ArchivedList } from '../ui/ArchivedList'
 import { WrapUpDialog } from './WrapUp'
 
 
@@ -55,7 +56,8 @@ function PmHome(props: { onLogout: () => void; onExpired: () => void }) {
   const [projects, setProjects] = useState<Project[] | null>(null)
   const [listError, setListError] = useState<string | null>(null)
   const [projectId, setProjectId] = useState<string | null>(null)
-  const [view, setView] = useState<'board' | 'tasks' | 'group' | 'settings' | 'retro'>('board')
+  // pm.html#archived opens straight on the archived projects page.
+  const [view, setView] = useState<'board' | 'tasks' | 'group' | 'settings' | 'retro' | 'archive'>(() => (location.hash === '#archived' ? 'archive' : 'board'))
   const [keys, setKeys] = useState<ProjectKeys | null>(null)
   const [editing, setEditing] = useState<{ id: string | null } | null>(null)
   const [addSubtasksFor, setAddSubtasksFor] = useState<string | null>(null)
@@ -243,6 +245,7 @@ function PmHome(props: { onLogout: () => void; onExpired: () => void }) {
             onUpdate={() => setUpdateOpen(true)}
             onSetup={() => setSetupOpen(true)}
             onWrapUp={() => setWrapOpen(true)}
+            onArchive={() => setView('archive')}
             onLogout={props.onLogout}
           />
           <span class="tag-pm">PM</span>
@@ -273,6 +276,18 @@ function PmHome(props: { onLogout: () => void; onExpired: () => void }) {
       {!snap && !error && <Loading />}
       {error && !snap && (
         <div class="main-center"><div class="center-col"><ErrorBox error={error.message} /><div><button class="btn" onClick={reload}>Try again</button></div></div></div>
+      )}
+
+      {view === 'archive' && (
+        <main class="main-board" style={{ maxWidth: '1240px' }}>
+          <ArchivedList
+            items={projects.filter((p) => p.phase === 'archived').map((p) => ({ id: p.id, name: p.name, course: p.course, archivedAt: p.archived_at }))}
+            note="Read-only. Open one to see your results and how the work was divided. Every member keeps access to theirs."
+            backLabel={current && current.phase !== 'archived' ? `Back to ${current.name}` : 'Back'}
+            onBack={() => setView(current?.phase ? 'retro' : 'board')}
+            onOpen={(id) => { choose(id); setView('retro') }}
+          />
+        </main>
       )}
 
       {snap && view === 'board' && (
@@ -376,6 +391,7 @@ function ProjectMenu(props: {
   onUpdate: () => void
   onSetup: () => void
   onWrapUp: () => void
+  onArchive: () => void
   onLogout: () => void
 }) {
   const [open, setOpen] = useState(false)
@@ -394,6 +410,7 @@ function ProjectMenu(props: {
   }, [open])
 
   const pick = (fn: () => void) => () => { setOpen(false); fn() }
+  const archivedCount = props.projects.filter((p) => p.phase === 'archived').length
 
   return (
     <div class="menu-wrap" ref={ref}>
@@ -404,15 +421,18 @@ function ProjectMenu(props: {
       {open && (
         <div class="menu" role="menu">
           <span class="menu-label">Projects</span>
-          {sortProjects(props.projects).map((p) => (
+          {sortProjects(props.projects).filter((p) => p.phase !== 'archived').map((p) => (
             <button key={p.id} type="button" role="menuitem" class="menu-item" aria-current={p.id === props.current?.id} onClick={pick(() => props.onPick(p.id))}>
               <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.name}</span>
-              {p.phase === 'archived' && <span class="archived-tag">Archived</span>}
               {p.phase === 'retro' && <span class="archived-tag">Retrospective</span>}
               {p.id === props.current?.id && <span class="xsmall muted">Open</span>}
             </button>
           ))}
           <button type="button" role="menuitem" class="menu-item" onClick={pick(props.onNew)}>New project</button>
+          <button type="button" role="menuitem" class="menu-item" onClick={pick(props.onArchive)}>
+            Archived projects
+            {archivedCount > 0 && <span class="xsmall muted">{archivedCount}</span>}
+          </button>
           <div class="menu-sep" />
           <button type="button" role="menuitem" class="menu-item" onClick={pick(props.onUpdate)}>Update the group chat</button>
           <button type="button" role="menuitem" class="menu-item" onClick={pick(props.onSettings)}>Project settings</button>
