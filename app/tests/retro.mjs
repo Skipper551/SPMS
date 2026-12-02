@@ -100,7 +100,8 @@ check('members still read the project', (await fetch(`${PB}/api/collections/proj
 // ---------- reviewing ----------
 
 const r = (member, o = {}) => ({ member, overall: 0, quality: 0, punctuality: 0, commends: [], comment: '', anonymous: true, ...o })
-check('cannot review yourself', (await submit(as('Ala'), [r(m.Ala)])).status === 400)
+check("cannot commend someone else's task in a self-review", (await submit(as('Ala'), [r(m.Ala, { commends: [t.slides] })])).status === 400)
+check('cannot review yourself twice', (await submit(as('Ala'), [r(m.Ala), r(m.Ala)])).status === 400)
 check('scores stop at +2', (await submit(as('Ala'), [r(m.Jimmy, { overall: 3 })])).status === 400)
 check("cannot commend a task the person didn't work on", (await submit(as('Ala'), [r(m.Jimmy, { commends: [t.slides] })])).status === 400)
 check('nothing was saved by the refused tries', (await (await getRetro(as('Ala'))).json()).submitted === false)
@@ -109,6 +110,8 @@ const alaReviews = [
   r(m.Jimmy, { overall: 2, quality: 1, punctuality: -2, commends: [t.intro], comment: 'Great intro, a bit late.', anonymous: true }),
   r(m.Kim, { overall: 1, quality: 2, punctuality: 1, commends: [t.intro, t.slides], comment: 'Lovely slides.', anonymous: false }),
   r(m.Pat, { overall: 1, quality: 1, punctuality: 2, organization: 2, communication: -1, fairness: 1 }),
+  // Her self-review: kept apart from the totals.
+  r(m.Ala, { overall: -2, quality: 2, punctuality: -1, commends: [t.sources], comment: 'Start the write-up earlier.', anonymous: false }),
 ]
 check('Ala submits', (await submit(as('Ala'), alaReviews)).status === 200)
 check('a second submission is refused', (await submit(as('Ala'), [r(m.Jimmy, { overall: -2 })])).status === 400)
@@ -118,7 +121,7 @@ check('no results while the retrospective is open', during.results === null && d
 // The PM acts only as a PM member.
 check('PM cannot submit as a non-PM member', (await submit(su, [r(m.Jimmy)], { as: m.Ala })).status === 403)
 check('PM cannot read as a non-PM member', (await getRetro(su, `?as=${m.Jimmy}`)).status === 403)
-check('PM submits as themselves', (await submit(su, [r(m.Jimmy, { overall: 1, quality: 1, punctuality: 1 }), r(m.Kim, { overall: 2 }), r(m.Ala, { overall: 2, quality: 2 })], { as: m.Pat })).status === 200)
+check('PM submits as themselves', (await submit(su, [r(m.Jimmy, { overall: 1, quality: 1, punctuality: 1 }), r(m.Kim, { overall: 2 }), r(m.Ala, { overall: 2, quality: 2 }), r(m.Pat, { overall: 1, organization: 2, communication: 2 })], { as: m.Pat })).status === 200)
 check('Jimmy submits', (await submit(as('Jimmy'), [r(m.Kim, { overall: 1, commends: [t.slides] }), r(m.Pat, { overall: 2, organization: 1 })])).status === 200)
 const thanks = posted.filter((p) => p.event === 'retro_completed')
 check('each completion thanks the person in the group chat', thanks.length === 3 && thanks[0].text.startsWith('Thank you Ala for completing') && thanks[2].text.startsWith('Thank you Jimmy for completing'), JSON.stringify(thanks.map((p) => p.text)))
@@ -134,6 +137,7 @@ for (const c of ['retro_results', 'retro_comments', 'retro_submissions']) {
 const results = await pb.collection('retro_results').getFullList({ filter: `project = "${project.id}"` })
 check('stored totals carry no reviewer', results.every((row) => !('reviewer' in row) && !('author' in row)))
 const storedComments = await pb.collection('retro_comments').getFullList({ filter: `project = "${project.id}"` })
+check('a self-review note is not stored as a comment', !storedComments.some((c) => c.text.startsWith('Start the write-up')))
 check('anonymous comment is stored without an author', storedComments.find((c) => c.text.startsWith('Great intro')).author === '')
 check('stored comments have no timestamps', storedComments.every((c) => !c.created))
 
@@ -158,12 +162,24 @@ const raw = JSON.stringify(jimmy)
 check("Jimmy's results never name a reviewer", !raw.includes(m.Ala) && !raw.includes('"Ala"') && !raw.includes(m.Kim) && !raw.includes(m.Pat))
 check("Jimmy's results hold only Jimmy's feedback", !raw.includes('Lovely slides'))
 
+check('no self-review comes back for someone who skipped it', res.self === null)
+
+const ala = (await (await getRetro(as('Ala'))).json()).results
+// Teammates are Pat, Jimmy, Kim: overall 2 (Pat) + 0 + 0 = 2 over 3. Her own -2 is not in it.
+check('a self-review is left out of the averages', ala.averages.overall === 0.67 && ala.averages.quality === 0.67 && ala.averages.punctuality === 0, JSON.stringify(ala.averages))
+check('a self-review is not counted as a teammate review', ala.reviewed_by === 3 && ala.teammates === 3, JSON.stringify(ala))
+check('a self-review comes back as given', ala.self && ala.self.scores.overall === -2 && ala.self.scores.quality === 2 && ala.self.commends.join() === t.sources && ala.self.comment === 'Start the write-up earlier.', JSON.stringify(ala.self))
+check('a self-commend is not counted in the commends', !ala.commends.some((c) => c.task === t.sources))
+check('a self-review note is not in the comments', !ala.comments.some((c) => c.text.startsWith('Start the write-up')))
+check("nobody else gets someone's self-review", !JSON.stringify(jimmy).includes('Start the write-up'))
+
 const kim = (await (await getRetro(as('Kim'))).json()).results
 check('named comment shows its author', kim.comments.some((c) => c.text === 'Lovely slides.' && c.author === 'Ala'))
 check('a task is counted once per reviewer who commended it', kim.commends.find((c) => c.task === t.intro)?.count === 1 && kim.commends.find((c) => c.task === t.slides)?.count === 2)
 
 const pat = (await (await getRetro(su, `?as=${m.Pat}`)).json()).results
 check('PM gets their own results with the PM scores', pat && pat.averages.organization === 1 && pat.averages.communication === -0.33, JSON.stringify(pat?.averages))
+check("PM's self-review is kept apart too, with the PM scores", pat.self && pat.self.scores.organization === 2 && pat.averages.overall === 1, JSON.stringify(pat))
 check('PM still cannot read anyone else', (await getRetro(su, `?as=${m.Kim}`)).status === 403)
 check('no reviews after the end', (await submit(as('Ala'), [])).status === 400)
 check('archived project stays read-only', (await fetch(`${PB}/api/collections/tasks/records/${t.plan}`, { method: 'PATCH', headers: su, body: JSON.stringify({ title: 'y' }) })).status === 400)

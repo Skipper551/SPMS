@@ -22,6 +22,16 @@ export const SCORE_QUESTION: Record<RetroScore, string> = {
   fairness: 'Was the work shared out fairly?',
 }
 
+/** The same questions, for a self-review. */
+export const SELF_QUESTION: Record<RetroScore, string> = {
+  overall: 'How did you do as a teammate, all in all?',
+  quality: 'How good was your work?',
+  punctuality: 'Did you keep to deadlines?',
+  organization: 'How well did you organize the project?',
+  communication: 'How clearly and often did you keep the group informed?',
+  fairness: 'Did you share the work out fairly?',
+}
+
 /** The five points of the scale, -2 to +2. */
 export const SCALE: { value: number; label: string }[] = [
   { value: -2, label: 'Poor' },

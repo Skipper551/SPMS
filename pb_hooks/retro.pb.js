@@ -85,4 +85,4 @@ onRecordUpdateRequest((e) => {
 }, "projects")
 
 // Lets the SPMS setup check see that this file is installed, and which version.
-routerAdd("GET", "/api/gh/hooks/retro", (e) => e.json(200, { name: "retro", version: "2026-11-29" }))
+routerAdd("GET", "/api/gh/hooks/retro", (e) => e.json(200, { name: "retro", version: "2026-12-02" }))

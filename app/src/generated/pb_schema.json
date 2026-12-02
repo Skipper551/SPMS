@@ -747,6 +747,11 @@
         "name": "commends",
         "type": "json",
         "maxSize": 20000
+      },
+      {
+        "name": "self",
+        "type": "json",
+        "maxSize": 20000
       }
     ]
   },
