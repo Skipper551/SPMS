@@ -72,7 +72,8 @@ check('missing key gets 404', (await api(`projects/records/${project.id}`)).stat
   check('short AI link fits the 250 character limit of AI fetch tools, even on a long host', `https://abcdefghijklmno.abcd.pocketbasecloud.com/api/spms/ai/${project.id}/${keys.ai_key}`.length <= 250)
   const brief = await fetch(`${PB}/api/spms/pm/${project.id}/${keys.ai_key}`)
   const briefText = brief.ok ? await brief.text() : ''
-  check('PM startup link briefs the AI with the project, its AI link and the task format', briefText.includes(`"${project.name}"`) && briefText.includes(`${PB}/api/spms/ai/${project.id}/${keys.ai_key}`) && briefText.includes('# How SPMS works') && briefText.includes('"format": "epms-tasks"') && !briefText.includes('name: spms-task-plan'))
+  check('PM startup link briefs the AI with the project, its AI link and the task format', briefText.includes(`"${project.name}"`) && briefText.includes(`${PB}/api/spms/ai/${project.id}/${keys.ai_key}`) && briefText.includes('## 2. How SPMS works') && briefText.includes('## 3. Planning tasks') && briefText.includes('"format": "epms-tasks"') && !briefText.includes('name: spms-task-plan'))
+  check('PM startup link carries the board itself, as data rather than instructions', briefText.includes('## 1. The board') && briefText.includes('Members:') && /- \[(To do|In progress|Review|Done)\] /.test(briefText) && !/greet the PM|You are helping/i.test(briefText))
   check('PM startup link with a wrong key gets 404', (await fetch(`${PB}/api/spms/pm/${project.id}/wrong${keys.ai_key.slice(5)}`)).status === 404)
 }
 check('group key alone reads nothing', (await api(`projects/records/${project.id}`, { headers: { 'X-Member-Key': keys.member_key } })).status === 404)

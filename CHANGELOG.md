@@ -8,6 +8,12 @@ SPMS uses version numbers like 0.6.1. Every pull request that changes the app bu
 
 The footer of every page shows the version and the commit it was built from, for example "SPMS v0.6.1 · ebbf81d".
 
+## 0.24.1
+- Fix: the PM's AI startup link didn't work in Claude apps whose fetch tool runs pages through a small model first. That model obeyed the briefing ("greet the PM") instead of passing it on, and never saw the board. The briefing is now written as reference material, not instructions, and asks summarising tools to keep it whole.
+- The startup link now carries the board itself, as plain text: final deadline, phase, members, the PM's guidelines, every task with its lead, helpers, dates, priority, behind and blocked flags and subtask progress, and open quick to-dos. One fetch is enough; the AI link is still named for the full live JSON. Member notes are counted, not quoted, so nothing a member wrote ends up in it.
+- The briefing is numbered (1. the board, 2. how SPMS works, 3. planning tasks), and the task-plan skill knows the startup briefing already holds the board.
+- Hook update: `ai.pb.js` (with the new `epms/board.js` and a rebuilt `epms/pm_brief.js`). The setup check asks live instances to upload the new hooks zip.
+
 ## 0.24.0
 - AI startup link for the PM: one address that teaches any AI how SPMS works (the Swim method, PM and member roles, links, task fields like lead, helpers, everyone, blockers, priority and subtasks, the PM's screens, wrapping up and the retrospective), how to plan tasks and write the `epms-tasks` import file, and where this project's live data is. The AI reads it, then greets the PM with where the project stands and what it can help with next.
 - It's in Import tasks ("Start your AI": Open in Claude, Open in ChatGPT, Copy startup link) and in Project settings, Links. The chips open a chat with a short message and the link written out in full.

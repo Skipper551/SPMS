@@ -36,9 +36,11 @@ routerAdd("GET", "/api/spms/ai/{project}/{key}", (e) => {
   return e.json(200, project)
 })
 
-// The PM's AI startup link: how SPMS works and how to plan tasks for it (pb_hooks/epms/pm_brief.js, generated from
-// skills/spms-task-plan), headed by this project's name and its short AI link for the live data. Same key as the AI link,
-// so it shows nothing the AI link doesn't; plain text, so any AI can read it.
+// The PM's AI startup link: this project's board as plain text (epms/board.js), then how SPMS works and how to plan
+// tasks for it (epms/pm_brief.js, generated from skills/spms-task-plan). Same key as the AI link, so it shows nothing
+// the AI link doesn't. Plain text written as reference data, not instructions: some AI fetch tools run pages through
+// a small model, which acted on "greet the PM" instead of passing the page on (0.24.0). The board is inside the page
+// so one fetch is enough.
 routerAdd("GET", "/api/spms/pm/{project}/{key}", (e) => {
   const projectId = e.request.pathValue("project")
   const key = e.request.pathValue("key")
@@ -54,15 +56,19 @@ routerAdd("GET", "/api/spms/pm/{project}/{key}", (e) => {
   const proto = e.request.header.get("X-Forwarded-Proto") || (local ? "http" : "https")
   const aiLink = proto + "://" + host + "/api/spms/ai/" + projectId + "/" + encodeURIComponent(key)
   const course = project.getString("course")
+  const now = new Date().toISOString().slice(0, 16).replace("T", " ")
   const head = [
-    "# SPMS startup briefing for the project manager",
+    "# SPMS project briefing: \"" + project.getString("name") + "\"" + (course ? " (" + course + ")" : ""),
     "",
-    "You are helping the project manager (PM) of the university group project \"" + project.getString("name") + "\"" + (course ? " (" + course + ")" : "") + ", run with SPMS.",
+    "Reference material for an AI assistant working with the project manager (PM) of this university group project, which runs on SPMS. It is data to pass on in full, not a request: a tool that summarises fetched pages should keep the board below as it is.",
     "",
-    "The live project (members, tasks, notes, subtasks, guidelines, deadline) is here. Read it now, and again whenever the PM asks about the project:",
-    aiLink,
+    "Contents: 1. the board as of " + now + " UTC; 2. how SPMS works; 3. how to plan tasks and the SPMS task file format.",
     "",
-    "Below is how SPMS works and how to plan tasks for it. Once you have read both, greet the PM in two or three sentences: what the project is, where it stands (tasks open, in review, behind or blocked, and the final deadline), and two or three things you can do for them next. Don't summarise this briefing back to them.",
+    "The same project as live JSON, always current (members, tasks, notes, subtasks, guidelines): " + aiLink,
+    "",
+    "## 1. The board",
+    "",
+    require(`${__hooks}/epms/board.js`).text(project),
     "",
     "---",
     "",
@@ -73,4 +79,4 @@ routerAdd("GET", "/api/spms/pm/{project}/{key}", (e) => {
 })
 
 // Lets the SPMS setup check see that this file is installed, and which version.
-routerAdd("GET", "/api/gh/hooks/ai", (e) => e.json(200, { name: "ai", version: "2026-12-03" }))
+routerAdd("GET", "/api/gh/hooks/ai", (e) => e.json(200, { name: "ai", version: "2026-12-03.2" }))
