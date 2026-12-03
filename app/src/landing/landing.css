@@ -191,3 +191,47 @@ html.as-landing body { margin: 0; background: #0f1115; overflow-x: hidden; }
   #landing .top-cta .gh-link { display: inline-flex; padding: 0 10px; }
   #landing .oss .btn-lg { width: 100%; }
 }
+
+/* The AI link, centre stage */
+#landing .ai-stage { background: radial-gradient(900px 480px at 50% 0%, rgba(108, 160, 255, 0.10), transparent 70%); }
+#landing .ai-head { max-width: 760px; margin: 0 auto; text-align: center; }
+#landing .ai-head .lead { margin: 16px auto 0; }
+#landing .ai-grid { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 48px; align-items: center; max-width: 960px; margin: 48px auto 0; }
+#landing .chat { background: var(--surface); border: 1px solid var(--line-strong); border-radius: 18px; padding: 22px; display: grid; gap: 14px; box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.8); }
+#landing .chat figcaption { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+#landing .chat-me { justify-self: end; max-width: 80%; background: var(--accent-bg); color: var(--accent-text); padding: 10px 14px; border-radius: 14px 14px 4px 14px; font-size: 15px; }
+#landing .chat-ai { justify-self: start; max-width: 92%; background: var(--sunk); border: 1px solid var(--line); padding: 14px 16px; border-radius: 14px 14px 14px 4px; display: grid; gap: 10px; font-size: 15px; color: var(--soft); }
+#landing .chat-ai b { color: var(--text); font-weight: 600; }
+#landing .ai-points { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; max-width: 960px; margin: 48px auto 0; }
+#landing .ai-points div { display: grid; gap: 4px; padding-top: 14px; border-top: 2px solid var(--accent-bg); }
+#landing .ai-points strong { font-weight: 600; }
+#landing .ai-points span { color: var(--muted); font-size: 15px; }
+#landing .ai-pm-shot { max-width: 680px; margin: 32px auto 0; }
+
+/* Built with AI */
+#landing .vibe p { color: var(--soft); margin-top: 16px; }
+#landing .vibe p.muted { color: var(--muted); }
+#landing .vibe blockquote { margin: 28px 0 8px; padding: 20px 24px; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 12px 12px 0; }
+#landing .vibe blockquote p { margin: 0; font: 500 clamp(18px, 2vw, 21px)/1.45 var(--display); color: var(--text); }
+#landing .vibe blockquote footer { margin-top: 10px; font-size: 14px; color: var(--muted); }
+
+/* Page for group members */
+#landing .who { display: inline-flex; gap: 8px; align-items: center; font-size: 14px; color: var(--muted); }
+#landing .steps-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 32px; counter-reset: s; }
+#landing .steps-row li { list-style: none; counter-increment: s; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px; display: grid; gap: 4px; }
+#landing .steps-row li::before { content: counter(s); width: 28px; height: 28px; border-radius: 50%; background: var(--accent-bg); color: var(--accent-text); display: inline-flex; align-items: center; justify-content: center; font-weight: 600; font-size: 13px; margin-bottom: 6px; }
+#landing .steps-row strong { font-weight: 600; }
+#landing .steps-row span { color: var(--muted); font-size: 15px; }
+#landing ol.steps-row { padding: 0; margin-bottom: 0; }
+#landing .split-narrow { grid-template-columns: minmax(0, 1fr) 240px; }
+
+@media (max-width: 960px) {
+  #landing .ai-grid { grid-template-columns: 1fr; gap: 32px; }
+  #landing .ai-grid .phone { max-width: 280px; margin: 0 auto; }
+  #landing .ai-points, #landing .steps-row, #landing .split-narrow { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  #landing .chat { padding: 16px; }
+  #landing .chat-me { max-width: 90%; }
+  #landing .chat-ai { max-width: 100%; }
+}
