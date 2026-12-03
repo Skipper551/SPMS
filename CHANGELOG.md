@@ -8,6 +8,13 @@ SPMS uses version numbers like 0.6.1. Every pull request that changes the app bu
 
 The footer of every page shows the version and the commit it was built from, for example "SPMS v0.6.1 · ebbf81d".
 
+## 0.24.0
+- AI startup link for the PM: one address that teaches any AI how SPMS works (the Swim method, PM and member roles, links, task fields like lead, helpers, everyone, blockers, priority and subtasks, the PM's screens, wrapping up and the retrospective), how to plan tasks and write the `epms-tasks` import file, and where this project's live data is. The AI reads it, then greets the PM with where the project stands and what it can help with next.
+- It's in Import tasks ("Start your AI": Open in Claude, Open in ChatGPT, Copy startup link) and in Project settings, Links. The chips open a chat with a short message and the link written out in full.
+- The briefing comes from the task-plan skill, so the skill and the link always say the same thing. The skill gains `how-spms-works.md`, and `npm run bundle` builds `pb_hooks/epms/pm_brief.js` from it.
+- Same key as the AI link, read only, plain text. Making a new AI link also changes the startup link.
+- Hook update: `ai.pb.js` (with the new `epms/pm_brief.js`). The setup check asks live instances to upload the new hooks zip; until then the startup link stays hidden.
+
 ## 0.23.1
 - Fix: Claude couldn't open the AI link from Open in Claude. Claude's web fetch refuses any address over 250 characters, and the AI link was about 260 on a PocketBase Cloud instance. The AI link is now a short address, `/api/spms/ai/<project>/<key>` (about 120 characters), giving the same project document and guide.
 - The message the AI buttons type now shows the link as a plain address instead of a "here" link, so every AI sees it exactly.
