@@ -1,7 +1,7 @@
 {
   "name": "spms",
   "private": true,
-  "version": "0.23.1",
+  "version": "0.24.0",
   "description": "SPMS: free, open-source project management for student group projects, built around the Swim method.",
   "license": "MIT",
   "type": "module",
@@ -14,7 +14,8 @@
     "skill": "bash scripts/build-skill.sh",
     "test:e2e": "node tests/e2e.mjs",
     "hooks": "bash scripts/build-hooks.sh",
-    "bundle": "npm run -s schema && npm run -s skill && npm run -s hooks",
+    "bundle": "npm run -s schema && npm run -s skill && npm run -s brief && npm run -s hooks",
+    "brief": "node scripts/build-brief.mjs",
     "schema": "bash scripts/build-schema.sh",
     "test:onboarding": "node tests/onboarding.mjs",
     "test:retro": "node tests/retro.mjs"

@@ -373,7 +373,7 @@ function PmHome(props: { onLogout: () => void; onExpired: () => void }) {
           onClose={() => { const id = addSubtasksFor; setAddSubtasksFor(null); setEditing({ id }) }} />
       )}
       {snap && sendBack && <SendBackDialog snap={snap} taskId={sendBack} pmAuthorId={author} onClose={() => setSendBack(null)} onDone={reload} />}
-      {snap && importOpen && <ImportTasksDialog snap={snap} pmAuthorId={author} aiLinkUrl={keys ? aiLink(snap.project.id, keys.ai_key, shortAi) : ''} onClose={() => setImportOpen(false)} onDone={reload} />}
+      {snap && importOpen && <ImportTasksDialog snap={snap} pmAuthorId={author} aiLinkUrl={keys ? aiLink(snap.project.id, keys.ai_key, shortAi) : ''} aiKey={keys?.ai_key ?? null} onClose={() => setImportOpen(false)} onDone={reload} />}
       {newProjectOpen && (
         <NewProjectDialog
           onClose={() => setNewProjectOpen(false)}

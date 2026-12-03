@@ -193,14 +193,25 @@ function taskBody(t: Partial<TaskInput>): Record<string, unknown> {
 
 // ---------- links ----------
 
-/** The ai hook version that first serves the short AI link (see pb_hooks/ai.pb.js). */
-const SHORT_AI_LINK_HOOK = '2026-12-02.2'
-let shortAiLink: Promise<boolean> | null = null
+/** The ai hook versions that first serve the short AI link and the PM's startup link (see pb_hooks/ai.pb.js). */
+export const SHORT_AI_LINK_HOOK = '2026-12-02.2'
+export const PM_BRIEF_HOOK = '2026-12-03'
+let aiHook: Promise<string> | null = null
 
-/** Whether this instance serves the short AI link. Asked once per page; an instance with an older ai hook keeps the long link. */
+/** This instance's ai hook version ('' if it has none). Asked once per page. */
+export function aiHookVersion(): Promise<string> {
+  aiHook ??= probeHooks(['ai']).then((v) => v.ai ?? '')
+  return aiHook
+}
+
+/** Whether this instance serves the short AI link. An instance with an older ai hook keeps the long link. */
 export function hasShortAiLink(): Promise<boolean> {
-  shortAiLink ??= probeHooks(['ai']).then((v) => (v.ai ?? '') >= SHORT_AI_LINK_HOOK)
-  return shortAiLink
+  return aiHookVersion().then((v) => v >= SHORT_AI_LINK_HOOK)
+}
+
+/** The PM's AI startup link: how SPMS works, how to plan tasks for it, and this project's AI link. Plain text, same key as the AI link. */
+export function pmBriefLink(projectId: string, aiKey: string): string {
+  return `${baseUrl}/api/spms/pm/${projectId}/${encodeURIComponent(aiKey)}`
 }
 
 /**

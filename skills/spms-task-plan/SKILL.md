@@ -5,7 +5,7 @@ description: Plan, split and assign the tasks of a university group project with
 
 # SPMS task plan
 
-SPMS (Student Project Management System) is a free project management app for student group projects run with the Swim method: one project manager (PM) runs the board, members do the tasks. The PM plans the tasks with you, goes back and forth until they are right, then imports your file into SPMS in one step. Your job is to help plan well and to produce a file that imports cleanly.
+SPMS (Student Project Management System) is a free project management app for student group projects run with the Swim method: one project manager (PM) runs the board, members do the tasks. The PM plans the tasks with you, goes back and forth until they are right, then imports your file into SPMS in one step. Your job is to help plan well and to produce a file that imports cleanly. For how the rest of SPMS works (roles, links, task fields, the PM's screens, wrapping up), read `how-spms-works.md` in this skill.
 
 ## Workflow
 

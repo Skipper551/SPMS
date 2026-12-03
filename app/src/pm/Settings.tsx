@@ -7,6 +7,7 @@ import type { Member, MemberKey, ProjectKeys, Snapshot } from '../data/types'
 import { copyText, groupLink, load, normaliseUrl, personalLink, save } from '../lib/util'
 import { Avatar, ErrorBox, Field, Toggle, toast } from '../ui/ui'
 import { useShortAiLink } from '../ui/useAiLink'
+import { PmAiStart } from './PmAiStart'
 import { markGroupLinkShared } from './GettingStarted'
 
 export function Settings(props: {
@@ -406,8 +407,12 @@ function Links(props: { snap: Snapshot; keys: ProjectKeys | null; onKeys: (k: Pr
         url={keys ? aiLink(snap.project.id, keys.ai_key, shortAi) : null}
         copyLabel="Copy AI link"
         onRegenerate={regen('ai_key')}
-        regenerateWarning="Every member's AI loses access until they paste the AI setup prompt again (Set up my AI in their menu)."
+        regenerateWarning="Every member's AI loses access until they paste the AI setup prompt again (Set up my AI in their menu), and your AI startup link changes too."
       />
+      <div class="stack-sm">
+        <h3 class="field-label">AI startup link (for you)</h3>
+        <PmAiStart projectId={snap.project.id} projectName={snap.project.name} aiKey={keys?.ai_key ?? null} />
+      </div>
       <ErrorBox error={error} />
     </section>
   )
