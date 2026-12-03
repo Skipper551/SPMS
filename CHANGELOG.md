@@ -10,7 +10,7 @@ The footer of every page shows the version and the commit it was built from, for
 
 ## 0.25.0
 - Home page: the AI link moves up front, straight after the opening section. It shows an example chat (a member asking "what should I do next?"), the Bring your AI along screen, and the PM's startup link, with what each one does. The opening lines and the menu mention it too, and the FAQ answer about which AIs work is up to date.
-- Home page: new "Built with AI" section. SPMS is vibe coded, on purpose, with the maker's view on when vibe coding is the right tool: apps that are genuinely useful, free and open source, don't handle sensitive data, and that their creators use to make their own lives easier rather than to make money.
+- Home page: new "Built with AI" section. SPMS is vibe coded, on purpose, with the maker's view on when vibe coding is the right tool: apps that are genuinely useful, free, and open source, don't handle sensitive data, and that their creators use to make their own lives easier rather than to make money.
 - New page for group members at /for-members/: a page the PM can send the group before sharing the group link. It covers the AI link first, what using SPMS is like day to day, how their work gets seen, and what it asks of them (only their name). Linked from the home page menu and from "How it works".
 - The AI setup screenshot shows the current Bring your AI along screen.
 - Home page: "Sound familiar?" now comes before the AI link. The Built with AI section credits Malcolm Swim for starting SPMS, say most of the code so far was written by AI (mainly Claude), and that anyone can contribute.
