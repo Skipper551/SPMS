@@ -13,7 +13,7 @@
   // other than the landing page's own sections), or a device that already joined a project, open the app.
   // #home (the SPMS logo in the app's header) always shows the landing page.
   (function () {
-    var h = location.hash, landing = /^#(home|how|features|open-source|faq)$/.test(h), app = !!h && !landing
+    var h = location.hash, landing = /^#(home|ai|how|features|open-source|built-with-ai|faq)$/.test(h), app = !!h && !landing
     if (!app && !landing) { try { var s = JSON.parse(localStorage.getItem('gh:member:sessions:v2') || '[]'); app = Array.isArray(s) && s.length > 0 } catch (e) {} }
     document.documentElement.className = app ? 'as-app' : 'as-landing'
   })()
@@ -31,9 +31,10 @@
       SPMS
     </a>
     <nav class="top-nav" aria-label="Page">
+      <a href="#ai">AI link</a>
       <a href="#how">How it works</a>
       <a href="#features">Features</a>
-      <a href="#open-source">Open source</a>
+      <a href="./for-members/">For members</a>
       <a href="#faq">FAQ</a>
     </nav>
     <div class="top-cta">
@@ -51,7 +52,7 @@
       <div class="hero-copy">
         <span class="eyebrow">For student group projects of 3 to 7 people</span>
         <h1>Group projects that actually get done.</h1>
-        <p class="lead">One board for the whole group. Everyone knows what they own, what's due, and who they're waiting on. No more chasing people in the group chat the night before the deadline.</p>
+        <p class="lead">One board for the whole group, and an AI for every member that already knows the project. Everyone knows what they own, what's due, and who they're waiting on. No more chasing people in the group chat the night before the deadline.</p>
         <div class="row">
           <a class="btn btn-primary btn-lg" href="#start">Set up SPMS for your group</a>
           <a class="btn btn-soft btn-lg" href="#how">See how it works</a>
@@ -59,6 +60,7 @@
         <ul class="hero-facts">
           <li><a href="#open-source">Free and open source</a></li>
           <li>No accounts for members</li>
+          <li><a href="#ai">Works with Claude and ChatGPT</a></li>
           <li>Works on your phone</li>
         </ul>
       </div>
@@ -71,6 +73,39 @@
           <img src="./src/landing/img/phone-tasks.webp" width="780" height="1688" alt="A member's My tasks page on a phone, with the task they lead, its subtasks and a behind-schedule note from the PM." data-zoom>
         </figure>
       </div>
+    </div>
+  </section>
+
+  <section class="section ai-stage" id="ai">
+    <div class="wrap">
+      <div class="ai-head">
+        <span class="eyebrow">The AI link</span>
+        <h2 class="h2">Every member's AI already knows the project.</h2>
+        <p class="lead">One tap opens Claude or ChatGPT with the live project loaded: every task, who leads it, what's blocked, the deadlines and the PM's guidelines. Nobody pastes the brief into a chat again. Just ask.</p>
+      </div>
+      <div class="ai-grid">
+        <figure class="chat" aria-label="Example chat with the AI link">
+          <figcaption>Example chat, Brand strategy report</figcaption>
+          <p class="chat-me">What should I do next?</p>
+          <div class="chat-ai">
+            <p>Your next task is <b>Write the introduction</b>, due Monday 30 November. Ala finished the sources it was waiting on, so you're no longer blocked.</p>
+            <p>Zofia marked it behind schedule ("need a first draft by Thursday"). You've done the outline, so the first draft is next. The guidelines ask for Harvard referencing and 4,000 words in total, so aim for about 400.</p>
+            <p>Want me to turn your outline into a plan for the draft?</p>
+          </div>
+          <p class="chat-me">Yes, and check it against the rubric.</p>
+        </figure>
+        <figure class="phone">
+          <img src="./src/landing/img/phone-ai.webp" width="780" height="1560" alt="Bring your AI along: big Open in Claude and Open in ChatGPT buttons, with Gemini, Copilot and Perplexity underneath." loading="lazy" data-zoom>
+        </figure>
+      </div>
+      <div class="ai-points">
+        <div><strong>For members</strong><span>Joining ends with "Bring your AI along". Press Open in Claude or Open in ChatGPT, then send. Gemini, Copilot and Perplexity work too.</span></div>
+        <div><strong>For the PM</strong><span>One startup link teaches your AI how SPMS works. It plans the tasks with you and writes the file you import onto the board.</span></div>
+        <div><strong>Read only</strong><span>The AI reads the project and can't change anything on the board.</span></div>
+      </div>
+      <figure class="card-shot ai-pm-shot">
+        <img src="./src/landing/img/pm-ai-start.webp" width="1340" height="292" alt="Start your AI, in the PM's Import tasks: Open in Claude, Open in ChatGPT and Copy startup link." loading="lazy" data-zoom>
+      </figure>
     </div>
   </section>
 
@@ -107,7 +142,7 @@
           </li>
           <li>
             <strong>Post one link in the group chat</strong>
-            <span>Add your teammates' names, plan the tasks (or import a plan your AI wrote), and share the group link.</span>
+            <span>Add your teammates' names, plan the tasks (or import a plan your AI wrote), and share the group link. Need to win them over first? Send them <a href="./for-members/">the page for group members</a>.</span>
           </li>
           <li>
             <strong>Everyone picks their name and a 4-digit PIN</strong>
@@ -164,18 +199,6 @@
       <figure class="browser">
         <div class="browser-bar" aria-hidden="true"><i></i><i></i><i></i></div>
         <img src="./src/landing/img/group.webp" width="2000" height="1219" alt="The Group page: a card for each member with tasks done, what they're working on, what's up next and any behind or blocked tags." loading="lazy" data-zoom>
-      </figure>
-    </div>
-
-    <div class="wrap feature reverse">
-      <div class="feature-copy">
-        <span class="eyebrow">AI link</span>
-        <h2 class="h2">Your AI already knows the project.</h2>
-        <p>Paste one prompt into a Claude or ChatGPT Project and your AI reads the live project: your tasks, the deadlines, what's blocked and the PM's guidelines. Then just ask "what should I do next?" or "walk me through my next task".</p>
-        <p class="muted small">It reads the project only. It can't change anything.</p>
-      </div>
-      <figure class="phone">
-        <img src="./src/landing/img/phone-ai.webp" width="780" height="1120" alt="The Connect your AI screen on a phone: three steps and the prompt to paste into a Claude or ChatGPT Project." loading="lazy" data-zoom>
       </figure>
     </div>
 
@@ -236,7 +259,20 @@
     </div>
   </section>
 
-  <section class="section alt price">
+  <section class="section alt" id="built-with-ai">
+    <div class="wrap narrow vibe">
+      <span class="eyebrow">Built with AI</span>
+      <h2 class="h2">Vibe coded, on purpose.</h2>
+      <p>Almost all of SPMS was written by AI, directed by a student who uses it to run their own group projects. That is a choice, not a secret.</p>
+      <blockquote>
+        <p>“When it comes to apps that are genuinely useful, free and open source, that don't handle sensitive data, and that their creators actually use to make their own lives easier rather than to make money, vibe coding is an incredible tool.”</p>
+        <footer>The student who made SPMS</footer>
+      </blockquote>
+      <p class="muted">SPMS is that kind of app. It stores names and tasks, not grades, emails or passwords. Every line is <a href="https://github.com/Skipper551/SPMS">public on GitHub</a>, and it may still have bugs, so <a href="https://github.com/Skipper551/SPMS/issues">tell us</a> when you find one.</p>
+    </div>
+  </section>
+
+  <section class="section price">
     <div class="wrap price-inner">
       <div>
         <span class="eyebrow">Price</span>
@@ -281,7 +317,7 @@
         </details>
         <details>
           <summary>Which AI does the AI link work with?</summary>
-          <p>Claude and ChatGPT both work. You paste one prompt into a Project there, and the AI reads your live project whenever you ask about it.</p>
+          <p>Claude and ChatGPT have one-tap buttons, and Gemini, Copilot and Perplexity work too. Any other AI that can open a web address can use it from copied instructions.</p>
         </details>
       </div>
     </div>
