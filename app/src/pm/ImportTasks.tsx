@@ -5,6 +5,7 @@ import { PRIORITY_LABEL, STATUS_LABEL } from '../data/types'
 import { claudeInstructions, parsePlan, previewPlan, type OwnerMatch, type Preview } from '../lib/importPlan'
 import { copyText } from '../lib/util'
 import { Dialog, ErrorBox, toast } from '../ui/ui'
+import { PmAiStart } from './PmAiStart'
 
 const norm = (v: string) => v.trim().toLowerCase().replace(/\s+/g, ' ')
 
@@ -14,7 +15,7 @@ function ownerText(o: OwnerMatch): string {
   return 'Nobody yet'
 }
 
-export function ImportTasksDialog(props: { snap: Snapshot; pmAuthorId: string; aiLinkUrl: string; onClose: () => void; onDone: () => void }) {
+export function ImportTasksDialog(props: { snap: Snapshot; pmAuthorId: string; aiLinkUrl: string; aiKey: string | null; onClose: () => void; onDone: () => void }) {
   const { snap } = props
   const [text, setText] = useState('')
   const [stage, setStage] = useState<'input' | 'preview' | 'running'>('input')
@@ -150,6 +151,10 @@ export function ImportTasksDialog(props: { snap: Snapshot; pmAuthorId: string; a
         <p class="soft small" style={{ margin: 0 }}>
           Plan the tasks with Claude, go back and forth until they're right, then ask for the SPMS task file and paste it here. You'll see a preview before anything is created.
         </p>
+        <div class="card card-tight stack">
+          <strong style={{ fontWeight: 600 }}>Start your AI</strong>
+          <PmAiStart projectId={snap.project.id} projectName={snap.project.name} aiKey={props.aiKey} />
+        </div>
         <div class="card card-tight stack">
           <strong style={{ fontWeight: 600 }}>Tell Claude the format</strong>
           <span class="muted small">

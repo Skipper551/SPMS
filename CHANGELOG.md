@@ -8,10 +8,30 @@ SPMS uses version numbers like 0.6.1. Every pull request that changes the app bu
 
 The footer of every page shows the version and the commit it was built from, for example "SPMS v0.6.1 · ebbf81d".
 
-## 0.24.0
+## 0.26.0
 - Every message SPMS posts to a chat now ends with "Open SPMS:" and the group link, so members can go straight from the group chat into the project. A device that already picked a name goes straight to My tasks; anyone new picks their name. This covers the PM's chat update, review alerts, the wrap-up message, the retrospective thank-yous, the last-day reminder, the archive message and both test messages. Before, the chat update and the retrospective messages linked to the SPMS home page, and review alerts had no link.
 - When the PM opens a project, their app saves the current group link with the project's private keys (new `project_keys.group_link`), so the server's own messages can use it. If the group key is made new, the server stops using the old link until the PM opens the project again.
 - Hook update: `events.pb.js` and `retro.pb.js` (with `epms/review.js` and `epms/retro.js`). Collection update: `project_keys` gains `group_link`. The setup check asks for both.
+
+## 0.25.0
+- Home page: the AI link moves up front, straight after the opening section. It shows an example chat (a member asking "what should I do next?"), the Bring your AI along screen, and the PM's startup link, with what each one does. The opening lines and the menu mention it too, and the FAQ answer about which AIs work is up to date.
+- Home page: new "Built with AI" section. SPMS is vibe coded, on purpose, with the maker's view on when vibe coding is the right tool: apps that are genuinely useful, free, and open source, don't handle sensitive data, and that their creators use to make their own lives easier rather than to make money.
+- New page for group members at /for-members/: a page the PM can send the group before sharing the group link. It covers the AI link first, what using SPMS is like day to day, how their work gets seen, and what it asks of them (only their name). Linked from the home page menu and from "How it works".
+- The AI setup screenshot shows the current Bring your AI along screen.
+- Home page: "Sound familiar?" now comes before the AI link. The Built with AI section credits Malcolm Swim for starting SPMS, say most of the code so far was written by AI (mainly Claude), and that anyone can contribute.
+
+## 0.24.1
+- Fix: the PM's AI startup link didn't work in Claude apps whose fetch tool runs pages through a small model first. That model obeyed the briefing ("greet the PM") instead of passing it on, and never saw the board. The briefing is now written as reference material, not instructions, and asks summarising tools to keep it whole.
+- The startup link now carries the board itself, as plain text: final deadline, phase, members, the PM's guidelines, every task with its lead, helpers, dates, priority, behind and blocked flags and subtask progress, and open quick to-dos. One fetch is enough; the AI link is still named for the full live JSON. Member notes are counted, not quoted, so nothing a member wrote ends up in it.
+- The briefing is numbered (1. the board, 2. how SPMS works, 3. planning tasks), and the task-plan skill knows the startup briefing already holds the board.
+- Hook update: `ai.pb.js` (with the new `epms/board.js` and a rebuilt `epms/pm_brief.js`). The setup check asks live instances to upload the new hooks zip.
+
+## 0.24.0
+- AI startup link for the PM: one address that teaches any AI how SPMS works (the Swim method, PM and member roles, links, task fields like lead, helpers, everyone, blockers, priority and subtasks, the PM's screens, wrapping up and the retrospective), how to plan tasks and write the `epms-tasks` import file, and where this project's live data is. The AI reads it, then greets the PM with where the project stands and what it can help with next.
+- It's in Import tasks ("Start your AI": Open in Claude, Open in ChatGPT, Copy startup link) and in Project settings, Links. The chips open a chat with a short message and the link written out in full.
+- The briefing comes from the task-plan skill, so the skill and the link always say the same thing. The skill gains `how-spms-works.md`, and `npm run bundle` builds `pb_hooks/epms/pm_brief.js` from it.
+- Same key as the AI link, read only, plain text. Making a new AI link also changes the startup link.
+- Hook update: `ai.pb.js` (with the new `epms/pm_brief.js`). The setup check asks live instances to upload the new hooks zip; until then the startup link stays hidden.
 
 ## 0.23.1
 - Fix: Claude couldn't open the AI link from Open in Claude. Claude's web fetch refuses any address over 250 characters, and the AI link was about 260 on a PocketBase Cloud instance. The AI link is now a short address, `/api/spms/ai/<project>/<key>` (about 120 characters), giving the same project document and guide.

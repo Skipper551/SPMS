@@ -12,7 +12,7 @@ export const HOOKS: { name: string; file: string; version: string; what: string 
   { name: 'events', file: 'events.pb.js', version: '2026-12-03', what: 'updates for members, chat posts and review alerts' },
   { name: 'subtasks', file: 'subtasks.pb.js', version: '2026-11-21', what: 'the 30 subtask limit' },
   { name: 'todos', file: 'todos.pb.js', version: '2026-11-25', what: 'quick to-dos anyone can add' },
-  { name: 'ai', file: 'ai.pb.js', version: '2026-12-02.2', what: 'the AI link and its guide' },
+  { name: 'ai', file: 'ai.pb.js', version: '2026-12-03.2', what: 'the AI link, its guide and your AI startup link' },
   { name: 'retro', file: 'retro.pb.js', version: '2026-12-03', what: 'wrapping up, the retrospective and the archive' },
 ]
 

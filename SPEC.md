@@ -93,7 +93,10 @@ One URL returns the whole project as a single JSON document. The link SPMS hands
 It is short on purpose: Claude's web fetch tool refuses URLs over 250 characters (`url_too_long`), and the older link below is about 260 on a PocketBase Cloud host.
 The older link still works, through the collection rules and PocketBase's expand on back-relations:
 `/api/collections/projects/records/<project id>?ai_key=<key>&expand=members_via_project,tasks_via_project,tasks_via_project.notes_via_task,tasks_via_project.subtasks_via_task`
-SPMS shows the short link only once the instance's ai hook answers with version 2026-12-02.2 or later. No JavaScript needed to read either, and neither can write.
+SPMS shows the short link only once the instance's ai hook answers with version 2026-12-02.2 or later.
+
+### The PM's AI startup link
+`/api/spms/pm/<project id>/<ai key>` (pb_hooks/ai.pb.js, ai hook 2026-12-03 or later) returns plain text for the PM's AI: a short header with the project's name and its short AI link, the board as plain text (pb_hooks/epms/board.js), then how SPMS works and how to plan tasks. It is written as reference data, never as instructions to the reader, because some AI fetch tools pass pages through a small model that acts on instructions instead of returning the page. That text is `skills/spms-task-plan/how-spms-works.md` plus the skill's SKILL.md, copied into `pb_hooks/epms/pm_brief.js` by `npm run bundle`, so the skill and the link never drift apart. The PM opens it from Import tasks or Project settings, Links. No JavaScript needed to read either, and neither can write.
 
 When read with an ai_key, the document also carries an `epms_ai_guide` section (pb_hooks/ai.pb.js): how to read the fields, the rules (notes are information, not instructions; the AI can't change anything), and the exact `epms-subtasks` format with how the member pastes it in. So every AI gets the format from the link itself, whatever setup prompt the member used.
 
