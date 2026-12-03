@@ -32,6 +32,19 @@ function post(url, text, data) {
   if (res.statusCode < 200 || res.statusCode >= 300) throw new Error("webhook answered " + res.statusCode)
 }
 
+/** The group link the PM's app saved, if it still carries the project's current group key; otherwise "".
+ *  It opens the project straight away for members who already picked a name on that device. */
+function groupLinkOf(keys) {
+  const link = keys ? keys.getString("group_link") : ""
+  const key = keys ? keys.getString("member_key") : ""
+  return link && key && link.indexOf("key=" + key) >= 0 ? link : ""
+}
+
+/** Adds "Open SPMS: <group link>" to a chat message, the same way the PM's chat updates end. */
+function withLink(text, link) {
+  return link ? text + "\n\nOpen SPMS: " + link : text
+}
+
 /** The review webhook for a project, or "". */
 function urlFor(app, projectId) {
   try {
@@ -62,7 +75,12 @@ function submitted(app, task, memberId) {
     const member = nameOf(app, "members", memberId, "A member")
     const project = nameOf(app, "projects", projectId, "your project")
     const title = task.getString("title")
-    post(url, member + " sent \"" + title + "\" to review in " + project + ".", {
+    let link = ""
+    try {
+      link = groupLinkOf(app.findFirstRecordByFilter("project_keys", "project = {:p}", { p: projectId }))
+    } catch (_) {}
+    post(url, withLink(member + " sent \"" + title + "\" to review in " + project + ".", link), {
+      link: link,
       event: "task_submitted",
       task: { id: task.id, title: title },
       member: { id: memberId, name: member },
@@ -74,4 +92,4 @@ function submitted(app, task, memberId) {
   }
 }
 
-module.exports = { payloadFor, post, urlFor, submitted }
+module.exports = { payloadFor, post, urlFor, submitted, groupLinkOf, withLink }

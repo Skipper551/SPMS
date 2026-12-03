@@ -12,7 +12,8 @@ export interface Summary {
 
 const by = (snap: Snapshot, t: Task) => peopleText(snap, t)
 
-export function buildSummary(snap: Snapshot, events: ActivityEvent[], pmName: string, appUrl: string): Summary {
+/** `link` is where "Open SPMS" goes: the group link, so members land straight in the project. */
+export function buildSummary(snap: Snapshot, events: ActivityEvent[], pmName: string, link: string): Summary {
   const pmEvents = events.filter((e) => e.by_pm && e.task)
   const touched = (kind: ActivityEvent['kind']) => {
     const ids = new Set(pmEvents.filter((e) => e.kind === kind).map((e) => e.task))
@@ -55,7 +56,7 @@ export function buildSummary(snap: Snapshot, events: ActivityEvent[], pmName: st
     })),
     [
       snap.project.final_deadline ? `Final deadline ${formatDay(snap.project.final_deadline)}, ${daysLeftText(snap.project.final_deadline)}.` : '',
-      `Open SPMS: ${appUrl}`,
+      `Open SPMS: ${link}`,
     ].filter(Boolean).join(' '),
   ].filter(Boolean)
 

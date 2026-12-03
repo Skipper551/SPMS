@@ -113,7 +113,11 @@ routerAdd("POST", "/api/gh/review-test/{project}", (e) => {
   const url = review.urlFor(e.app, projectId)
   if (!url) throw new BadRequestError("Add a review alert webhook in Project settings first.")
   try {
-    review.post(url, "SPMS review alerts are connected. You'll get a message here when a member sends a task to review.", { event: "test", project: { id: projectId } })
+    let link = ""
+    try {
+      link = review.groupLinkOf(e.app.findFirstRecordByFilter("project_keys", "project = {:p}", { p: projectId }))
+    } catch (_) {}
+    review.post(url, review.withLink("SPMS review alerts are connected. You'll get a message here when a member sends a task to review.", link), { event: "test", project: { id: projectId }, link: link })
   } catch (err) {
     throw new BadRequestError("The webhook didn't accept the test message. Check the address in Project settings.")
   }
@@ -121,4 +125,4 @@ routerAdd("POST", "/api/gh/review-test/{project}", (e) => {
 }, $apis.requireSuperuserAuth())
 
 // Lets the SPMS setup check see that this file is installed, and which version.
-routerAdd("GET", "/api/gh/hooks/events", (e) => e.json(200, { name: "events", version: "2026-11-24" }))
+routerAdd("GET", "/api/gh/hooks/events", (e) => e.json(200, { name: "events", version: "2026-12-03" }))

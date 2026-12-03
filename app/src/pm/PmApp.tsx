@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks'
-import { aiLink, backendUrl, getKeys, initPm, setBackend, listEvents, listProjects, pmEmail, pmLogout, pmResume, updateTask, type StoreError } from '../data/store'
+import { aiLink, backendUrl, getKeys, initPm, saveGroupLink, setBackend, listEvents, listProjects, pmEmail, pmLogout, pmResume, updateTask, type StoreError } from '../data/store'
 import type { ActivityEvent, Project, ProjectKeys, Snapshot, Status } from '../data/types'
 import { copyText, groupLink, load, memberName, save } from '../lib/util'
 import { pmChangeCount } from '../lib/summary'
@@ -113,6 +113,14 @@ function PmHome(props: { onLogout: () => void; onExpired: () => void }) {
     getKeys(projectId).then((k) => live && setKeys(k)).catch(() => {})
     return () => { live = false }
   }, [projectId])
+
+  // The server's chat messages (review alerts, retrospective) end with the group link: keep its copy current.
+  useEffect(() => {
+    if (!keys) return
+    const link = groupLink(keys.project, keys.member_key, backendUrl())
+    if (keys.group_link === link) return
+    saveGroupLink(keys.id, link).then(setKeys, () => {})
+  }, [keys?.id, keys?.member_key, keys?.group_link])
 
   // What changed since the last chat update, for the reminder on the board and the update itself.
   useEffect(() => {

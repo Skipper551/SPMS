@@ -376,6 +376,8 @@ let memberPage
   await page.click('button:has-text("Post to chat")')
   await page.waitForSelector('role=dialog', { state: 'detached' })
   check('one update posted to the chat as a Teams card', posted.length === 1 && posted[0].includes('AdaptiveCard') && posted[0].includes('Behind schedule'))
+  check('the chat update ends with the group link', posted[0].includes(`#p=${project.id}&key=${keys.member_key}`), posted[0])
+  check("the PM's app saves the group link for the server's messages", (await pb.collection('project_keys').getOne(keys.id)).group_link.includes(`#p=${project.id}&key=${keys.member_key}`))
   await page.waitForTimeout(400)
   check('reminder clears after posting', (await page.locator('text=since the last chat update').count()) === 0)
 
@@ -484,6 +486,12 @@ await pb.collection('tasks').update(intro.id, { status: 'doing' })
 await pb.collection('tasks').update(intro.id, { status: 'review' })
 await new Promise((r) => setTimeout(r, 500))
 check('no review alert when the PM moves a task to review', alerts.length === 1, alerts.join(' | '))
+// After the PM's app has saved the group link, review alerts end with it too.
+const linkTask = await pb.collection('tasks').create({ project: project.id, title: 'Check the references', owner: m.Ala, status: 'doing' })
+await patch(linkTask.id, { status: 'review' })
+await new Promise((r) => setTimeout(r, 500))
+const linked = alerts[1] ? JSON.parse(alerts[1]) : {}
+check('review alert ends with the group link', alerts.length === 2 && linked.text?.endsWith(linked.link) && linked.link.includes(`key=${keys.member_key}`), alerts.join(' | '))
 
 await browser.close()
 receiver.close()

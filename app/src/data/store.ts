@@ -179,7 +179,7 @@ function toSubtask(r: RecordModel): Subtask {
 
 function toKeys(r: RecordModel): ProjectKeys {
   return { id: r.id, project: str(r.project), member_key: str(r.member_key), ai_key: str(r.ai_key), claims_locked: !!r.claims_locked,
-    chat_webhook: str(r.chat_webhook), review_webhook: str(r.review_webhook), last_summary_at: str(r.last_summary_at) }
+    chat_webhook: str(r.chat_webhook), review_webhook: str(r.review_webhook), group_link: str(r.group_link), last_summary_at: str(r.last_summary_at) }
 }
 
 const byCreated = <T extends { created: string }>(a: T, b: T) => a.created.localeCompare(b.created)
@@ -343,6 +343,12 @@ export function deleteProject(id: string): Promise<void> {
 }
 
 /** The project's member and AI keys. Creates the row if it is missing. */
+/** Keep the server's copy of the group link current (it changes with the app address, the instance or a new group key),
+ *  so the messages the server posts to the chat link straight into the project. */
+export function saveGroupLink(keysId: string, link: string): Promise<ProjectKeys> {
+  return run(async () => toKeys(await client().collection('project_keys').update(keysId, { group_link: link })))
+}
+
 export function getKeys(projectId: string): Promise<ProjectKeys> {
   return run(async () => {
     const found = await client().collection('project_keys').getList(1, 1, { filter: client().filter('project = {:p}', { p: projectId }) })
