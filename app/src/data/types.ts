@@ -60,6 +60,8 @@ export interface ProjectKeys {
   chat_webhook: string
   /** Discord, Slack, Teams Workflows or any JSON webhook that hears when a member sends a task to review, or '' */
   review_webhook: string
+  /** The group link as the PM's app last built it, so the server's chat messages can link straight into the project, or '' */
+  group_link: string
   /** When the PM last shared an update with the chat (ISO), or '' */
   last_summary_at: string
 }

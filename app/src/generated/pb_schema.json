@@ -156,6 +156,11 @@
       {
         "name": "app_url",
         "type": "url"
+      },
+      {
+        "name": "group_link",
+        "type": "text",
+        "max": 1000
       }
     ]
   },

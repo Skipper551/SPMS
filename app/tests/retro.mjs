@@ -53,7 +53,7 @@ async function seed(label) {
   return { project, keys, m, key }
 }
 
-const { project, m, key } = await seed('Retro')
+const { project, keys, m, key } = await seed('Retro')
 const as = (n) => ({ ...json, 'X-Member-Key': key[n] })
 const t = {}
 t.sources = (await pb.collection('tasks').create({ project: project.id, title: 'Find sources', owner: m.Ala, status: 'done' })).id
@@ -66,6 +66,9 @@ const retroUrl = `${PB}/api/gh/retro/${project.id}`
 const getRetro = (headers, q = '') => fetch(retroUrl + q, { headers })
 const submit = (headers, reviews, extra = {}) => fetch(`${retroUrl}/submit`, { method: 'POST', headers, body: JSON.stringify({ reviews, ...extra }) })
 const APP_LINK = 'https://example.com/spms/'
+// As the PM's app saves it: chat messages end with the group link, so members land straight in the project.
+const GROUP_LINK = `${APP_LINK}#p=${project.id}&key=${keys.member_key}`
+await pb.collection('project_keys').update(keys.id, { group_link: GROUP_LINK })
 const start = (headers, due) => fetch(`${retroUrl}/start`, { method: 'POST', headers, body: JSON.stringify({ due, app_url: APP_LINK }) })
 
 // ---------- before wrap-up ----------
@@ -82,7 +85,7 @@ const started = await start(su, day(3))
 const startBody = await started.json()
 check('PM wraps up the project', started.status === 200, JSON.stringify(startBody))
 check('open tasks are closed at wrap-up (including quick to-dos)', startBody.closed === 4, String(startBody.closed))
-check('wrap-up message goes to the group chat with the SPMS link', posted.some((p) => p.event === 'retro_opened' && p.text.endsWith(`Open SPMS: ${APP_LINK}`) && p.link === APP_LINK))
+check('wrap-up message goes to the group chat with the group link', posted.some((p) => p.event === 'retro_opened' && p.text.endsWith(`Open SPMS: ${GROUP_LINK}`) && p.link === GROUP_LINK))
 const closedIntro = await pb.collection('tasks').getOne(t.intro)
 check('closed task remembers what it was', closedIntro.status === 'done' && closedIntro.closed_from === 'doing')
 check('finished task is left alone', (await pb.collection('tasks').getOne(t.sources)).closed_from === '')
@@ -126,7 +129,7 @@ check('Jimmy submits', (await submit(as('Jimmy'), [r(m.Kim, { overall: 1, commen
 const thanks = posted.filter((p) => p.event === 'retro_completed')
 check('each completion thanks the person in the group chat', thanks.length === 3 && thanks[0].text.startsWith('Thank you Ala for completing') && thanks[2].text.startsWith('Thank you Jimmy for completing'), JSON.stringify(thanks.map((p) => p.text)))
 check('the thank-you lists who is still to go', thanks[2]?.text.includes('Still to go: Kim.') && thanks[2].pending.join() === 'Kim' && thanks[0].pending.join() === 'Pat,Jimmy,Kim')
-check('the thank-you links to SPMS', thanks.every((p) => p.text.endsWith(`Open SPMS: ${APP_LINK}`)))
+check('the thank-you has the group link', thanks.every((p) => p.text.endsWith(`Open SPMS: ${GROUP_LINK}`)))
 
 // ---------- nothing private reachable through the API ----------
 
@@ -146,6 +149,7 @@ check('stored comments have no timestamps', storedComments.every((c) => !c.creat
 check('Kim submits last', (await submit(as('Kim'), [r(m.Jimmy, { overall: -1, punctuality: -1 })])).status === 200)
 check('project is archived once everyone has submitted', (await pb.collection('projects').getOne(project.id)).phase === 'archived')
 const archivedMsg = posted.find((p) => p.event === 'project_archived')
+check('the archive message has the group link', !!archivedMsg && archivedMsg.text.endsWith(`Open SPMS: ${GROUP_LINK}`))
 check('the last one is thanked in the archive message, with no list left', !!archivedMsg && archivedMsg.text.startsWith('Thank you Kim for completing') && posted.filter((p) => p.event === 'retro_completed').length === 3)
 
 // ---------- what each person sees ----------

@@ -110,16 +110,17 @@ function keysOf(app, projectId) {
   }
 }
 
-/** Post to the group chat's webhook (the one the PM's chat updates use), with the link to SPMS when the PM's
- *  app gave one at wrap-up. Never throws; true when it was sent. */
+/** Post to the group chat's webhook (the one the PM's chat updates use), ending with the group link so members land
+ *  straight in the project, or the SPMS address the PM's app gave at wrap-up when there's no group link yet.
+ *  Never throws; true when it was sent. */
 function notify(app, projectId, text, data) {
   try {
     const keys = keysOf(app, projectId)
     const url = keys ? keys.getString("chat_webhook") : ""
     if (!url) return false
-    const link = keys.getString("app_url")
-    if (link) text += "\n\nOpen SPMS: " + link
-    require(`${__hooks}/epms/review.js`).post(url, text, Object.assign({ project: { id: projectId, name: project(app, projectId).getString("name") }, link: link }, data))
+    const review = require(`${__hooks}/epms/review.js`)
+    const link = review.groupLinkOf(keys) || keys.getString("app_url")
+    review.post(url, review.withLink(text, link), Object.assign({ project: { id: projectId, name: project(app, projectId).getString("name") }, link: link }, data))
     return true
   } catch (err) {
     console.log("SPMS: retrospective message not sent:", String(err && err.message ? err.message : err).slice(0, 200))

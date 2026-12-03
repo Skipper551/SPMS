@@ -477,7 +477,7 @@ function ChatUpdates(props: { snap: Snapshot; keys: ProjectKeys | null; onKeys: 
             type="button"
             class="btn btn-soft btn-md"
             disabled={!keys?.chat_webhook || s.busy}
-            onClick={() => s.run(() => postToChat(props.snap.project.id, `SPMS is connected to this chat for ${props.snap.project.name}.\n\nThe PM's board updates will appear here.`), 'Test message sent')}
+            onClick={() => s.run(() => postToChat(props.snap.project.id, `SPMS is connected to this chat for ${props.snap.project.name}.\n\nThe PM's board updates will appear here.${keys ? `\n\nOpen SPMS: ${groupLink(props.snap.project.id, keys.member_key, backendUrl())}` : ''}`), 'Test message sent')}
           >
             Send a test message
           </button>

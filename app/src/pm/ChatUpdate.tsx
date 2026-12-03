@@ -2,7 +2,8 @@ import { useState } from 'preact/hooks'
 import { markUpdateShared, postToChat, type StoreError } from '../data/store'
 import type { ActivityEvent, ProjectKeys, Snapshot } from '../data/types'
 import { buildSummary } from '../lib/summary'
-import { copyText, formatDay } from '../lib/util'
+import { backendUrl } from '../data/store'
+import { copyText, formatDay, groupLink } from '../lib/util'
 import { Dialog, ErrorBox, toast } from '../ui/ui'
 
 /** After a session on the board: one summary of what changed, posted to the group chat. */
@@ -15,8 +16,9 @@ export function ChatUpdateDialog(props: {
   onShared: () => void
   onOpenSettings: () => void
 }) {
-  const appUrl = new URL('./', location.href).toString()
-  const [text, setText] = useState(() => buildSummary(props.snap, props.events, props.pmName, appUrl).text)
+  // The group link goes straight into the project: members who already picked a name land on their tasks.
+  const link = groupLink(props.snap.project.id, props.keys.member_key, backendUrl())
+  const [text, setText] = useState(() => buildSummary(props.snap, props.events, props.pmName, link).text)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const hasWebhook = !!props.keys.chat_webhook
