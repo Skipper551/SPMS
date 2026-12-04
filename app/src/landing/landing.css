@@ -235,3 +235,6 @@ html.as-landing body { margin: 0; background: #0f1115; overflow-x: hidden; }
   #landing .chat-me { max-width: 90%; }
   #landing .chat-ai { max-width: 100%; }
 }
+
+#landing .made-in { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+#landing .flag { border-radius: 2px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25); flex: none; }
