@@ -8,6 +8,9 @@ SPMS uses version numbers like 0.6.1. Every pull request that changes the app bu
 
 The footer of every page shows the version and the commit it was built from, for example "SPMS v0.6.1 · ebbf81d".
 
+## 0.26.1
+- Member AI setup: the Gemini, Copilot and Perplexity buttons are centred under Open in Claude and Open in ChatGPT, on phones and computers.
+
 ## 0.26.0
 - Every message SPMS posts to a chat now ends with "Open SPMS:" and the group link, so members can go straight from the group chat into the project. A device that already picked a name goes straight to My tasks; anyone new picks their name. This covers the PM's chat update, review alerts, the wrap-up message, the retrospective thank-yous, the last-day reminder, the archive message and both test messages. Before, the chat update and the retrospective messages linked to the SPMS home page, and review alerts had no link.
 - When the PM opens a project, their app saves the current group link with the project's private keys (new `project_keys.group_link`), so the server's own messages can use it. If the group key is made new, the server stops using the old link until the PM opens the project again.
