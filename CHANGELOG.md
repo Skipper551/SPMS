@@ -10,7 +10,7 @@ The footer of every page shows the version and the commit it was built from, for
 
 ## 0.26.2
 - Home page: the price heading reads "Free for the whole group, forever." instead of "0 PLN. For the whole group.", since SPMS is not only for Poland.
-- Home page and the page for group members: the footer says "Made in Poland" with a small Polish flag.
+- Home page and the page for group members: the footer says "Created in Poland" with a small Polish flag.
 
 ## 0.26.1
 - Member AI setup: the Gemini, Copilot and Perplexity buttons are centred under Open in Claude and Open in ChatGPT, on phones and computers. The landing page's phone screenshot of this step is updated to match.
