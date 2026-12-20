@@ -8,6 +8,9 @@ SPMS uses version numbers like 0.6.1. Every pull request that changes the app bu
 
 The footer of every page shows the version and the commit it was built from, for example "SPMS v0.6.1 · ebbf81d".
 
+## 0.26.3
+- Security: fixed the 5 moderate Dependabot alerts on css-what (GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942, GHSA-9j36-46c5-8qff). They came in through build tooling only (@preact/preset-vite > vite-prerender-plugin > node-html-parser > css-select > css-what). An npm override moves node-html-parser to 9.0.22, which pulls in the patched css-what 8.1.0. Nothing users load changes: the built pages are byte-for-byte the same apart from the version number.
+
 ## 0.26.2
 - Home page: the price heading reads "Free for the whole group, forever." instead of "0 PLN. For the whole group.", since SPMS is not only for Poland.
 - Home page and the page for group members: the footer says "Created in Poland" with a small Polish flag.
